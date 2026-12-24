@@ -1,0 +1,3 @@
+# Sube este archivo (renombrado a app-ads.txt) en la raíz de tu sitio web de desarrollador.
+# Reemplaza pub-XXXXXXXXXXXXXXXX con tu ID de editor real de Google AdMob.
+google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
