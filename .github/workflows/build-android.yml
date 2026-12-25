@@ -2,8 +2,16 @@ name: Build SKYBUDDY Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main, principal]
   push:
     branches: [main, principal]
+
+env:
+  ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+  ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID }}
+  ADMOB_INTERSTITIAL_ID: ${{ vars.ADMOB_INTERSTITIAL_ID }}
+  ADMOB_REWARDED_ID: ${{ vars.ADMOB_REWARDED_ID }}
 
 jobs:
   build:
@@ -24,7 +32,11 @@ jobs:
           java-version: '17'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Configure AdMob IDs
+        id: admob
+        run: node scripts/configure-admob.mjs
 
       - name: Add Android platform & sync
         run: |
@@ -32,14 +44,32 @@ jobs:
           npx cap sync android
 
       - name: Inject AdMob App ID & permissions into AndroidManifest.xml
+        env:
+          ADMOB_CONFIGURED_APP_ID: ${{ steps.admob.outputs.app_id }}
         run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if ! grep -q "com.google.android.gms.ads.APPLICATION_ID" "$MANIFEST"; then
-            sed -i 's|</application>|  <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713" />\n    </application>|' "$MANIFEST"
-          fi
-          if ! grep -q "com.google.android.gms.permission.AD_ID" "$MANIFEST"; then
-            sed -i 's|<application|    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />\n    <application|' "$MANIFEST"
-          fi
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+          manifest = manifest_path.read_text()
+          app_id = os.environ["ADMOB_CONFIGURED_APP_ID"]
+          metadata = re.compile(r'<meta-data\b(?=[^>]*android:name="com\.google\.android\.gms\.ads\.APPLICATION_ID")[^>]*\s*/?>', re.S)
+          entry = f'<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}" />'
+          manifest, count = metadata.subn(entry, manifest)
+          if count > 1:
+              raise SystemExit("Found multiple AdMob APPLICATION_ID entries in AndroidManifest.xml")
+          if count == 0:
+              manifest, count = re.subn(r'</application>', f'    {entry}\n    </application>', manifest, count=1)
+              if count != 1:
+                  raise SystemExit("Could not add AdMob APPLICATION_ID to AndroidManifest.xml")
+          if "com.google.android.gms.permission.AD_ID" not in manifest:
+              manifest, count = re.subn(r'<application\b', '    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />\n    <application', manifest, count=1)
+              if count != 1:
+                  raise SystemExit("Could not add AD_ID permission to AndroidManifest.xml")
+          manifest_path.write_text(manifest)
+          PY
 
       - name: Build Debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
