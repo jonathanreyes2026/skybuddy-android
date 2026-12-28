@@ -639,7 +639,19 @@
         }
 
         if (player.y - player.r < 0) { player.y = player.r; player.vy = 0; }
-        if (player.y + player.r > H) { finishRun(); return; }
+        if (player.y + player.r > H) {
+          if (invulnTimer > 0) {
+            player.y = H - player.r - 4; player.vy = -260;
+          } else if (shieldCharges > 0) {
+            shieldCharges = 0; invulnTimer = 1.4; screenShake = 11; sfx.pulse();
+            player.y = Math.min(H * 0.55, H - player.r - 40); player.vy = -290;
+            addFloatingText(player.x, player.y - 38, '🛡️ ¡SALVADO!', '#5cf2ff', 1.25);
+            for (let k = 0; k < 16; k++) {
+              const a = (Math.PI * 2 * k) / 16;
+              particles.push({ x: player.x, y: player.y, vx: Math.cos(a) * 165, vy: Math.sin(a) * 165, life: 0.45, maxLife: 0.45, r: 4.5, color: '#5cf2ff' });
+            }
+          } else { finishRun(); return; }
+        }
 
         spawnTimer -= dt;
         if (spawnTimer <= 0) { spawnPillar(); spawnTimer = Math.max(1.22, 345 / speed); }
@@ -654,7 +666,19 @@
           }
           const hr = player.r * 0.7;
           const withinX = player.x + hr > p.x && player.x - hr < p.x + p.w;
-          if (withinX && (player.y - hr < p.gapY - p.gap * 0.5 || player.y + hr > p.gapY + p.gap * 0.5)) { finishRun(); return; }
+          if (withinX && (player.y - hr < p.gapY - p.gap * 0.5 || player.y + hr > p.gapY + p.gap * 0.5)) {
+            if (invulnTimer > 0) {
+              // Invulnerable right after shield break
+            } else if (shieldCharges > 0) {
+              shieldCharges = 0; invulnTimer = 1.4; screenShake = 11; sfx.pulse();
+              player.y = p.gapY; player.vy = -140;
+              addFloatingText(player.x, player.y - 38, '🛡️ ¡SALVADO!', '#5cf2ff', 1.25);
+              for (let k = 0; k < 16; k++) {
+                const a = (Math.PI * 2 * k) / 16;
+                particles.push({ x: player.x, y: player.y, vx: Math.cos(a) * 165, vy: Math.sin(a) * 165, life: 0.45, maxLife: 0.45, r: 4.5, color: '#5cf2ff' });
+              }
+            } else { finishRun(); return; }
+          }
           if (p.x + p.w < -45) pillars.splice(i, 1);
         }
 
@@ -888,6 +912,86 @@
             modalBody.appendChild(card);
           });
         }
+      } else if (kind === 'shop') {
+        modalTitle.innerHTML = '🛍️ Tienda';
+        modalBody.innerHTML = `
+          <div class="item-card" style="border-color:#7cf7ff;">
+            <div class="item-left">
+              <div class="swatch-badge" style="background:linear-gradient(135deg,#1ea7f2,#5b25c4);">🎬</div>
+              <div class="item-info">
+                <div class="item-name">Cofre Gratis (+25 Monedas)</div>
+                <div class="item-desc">Mira un video corto de AdMob para sumar monedas.</div>
+              </div>
+            </div>
+            <button class="action-btn active-tag" id="shopAdCoinsBtn">Ver video</button>
+          </div>
+          <div class="shop-grid">
+            <div class="shop-pack">
+              <div class="chest">🎁</div>
+              <div class="pack-name">Pack Inicial</div>
+              <div class="pack-loot">🪙 +500<br>💎 +50</div>
+              <button class="soon-pill" data-soon="Pack Inicial">Pronto</button>
+            </div>
+            <div class="shop-pack featured">
+              <div class="chest">👑</div>
+              <div class="pack-name">Pack Pro</div>
+              <div class="pack-loot">🪙 +2,000<br>💎 +250</div>
+              <button class="soon-pill" data-soon="Pack Pro">Pronto</button>
+            </div>
+            <div class="shop-pack">
+              <div class="chest">💎</div>
+              <div class="pack-name">Pack Épico</div>
+              <div class="pack-loot">🪙 +5,000<br>💎 +600</div>
+              <button class="soon-pill" data-soon="Pack Épico">Pronto</button>
+            </div>
+          </div>
+        `;
+        const adBtn = document.getElementById('shopAdCoinsBtn');
+        if (adBtn) {
+          adBtn.addEventListener('click', () => {
+            SkyBuddyAdMob.showRewarded(() => {
+              state.coins += 25; state.totalCoinsEarned += 25; saveState(); updateHUD();
+              sfx.gem(); showToast('¡+25 Monedas ganadas! 🪙');
+            });
+          });
+        }
+        modalBody.querySelectorAll('[data-soon]').forEach(b => {
+          b.addEventListener('click', () => showToast(`${b.dataset.soon}: disponible al conectar pagos en Google Play.`));
+        });
+      } else if (kind === 'powers') {
+        modalTitle.innerHTML = '⚡ Poderes';
+        modalBody.innerHTML = `
+          <div class="powers-grid">
+            <div class="power-tile">
+              <div class="p-ico">🧲</div>
+              <div class="p-name">Imán</div>
+              <div class="p-desc">Atrae monedas y gemas por 6 s.</div>
+              <div class="p-ok">Activo ✓</div>
+            </div>
+            <div class="power-tile">
+              <div class="p-ico">🛡️</div>
+              <div class="p-name">Escudo</div>
+              <div class="p-desc">Te salva de 1 golpe (pilar o suelo).</div>
+              <div class="p-ok">Activo ✓</div>
+            </div>
+            <div class="power-tile">
+              <div class="p-ico">💨</div>
+              <div class="p-name">Pulso</div>
+              <div class="p-desc">Abre pilares y jala monedas.</div>
+              <div class="p-ok">Activo ✓</div>
+            </div>
+          </div>
+          <div class="item-card" style="margin-top:4px;border-color:#ff9d42;">
+            <div class="item-left">
+              <div class="swatch-badge" style="background:linear-gradient(135deg,#ff7b00,#8f1d78);">×2</div>
+              <div class="item-info">
+                <div class="item-name">×2 Monedas</div>
+                <div class="item-desc">Duplica cada moneda recogida durante 7 segundos en vuelo.</div>
+              </div>
+            </div>
+            <span class="action-btn active-tag">En vuelo</span>
+          </div>
+        `;
       } else if (kind === 'settings') {
         modalTitle.innerHTML = '⚙️ Ajustes';
         modalBody.innerHTML = `
@@ -936,6 +1040,7 @@
     document.getElementById('soundBtn').addEventListener('click', () => { state.soundOn = !state.soundOn; saveState(); updateHUD(); if (state.soundOn) sfx.click(); });
     document.addEventListener('pointerdown', () => { if (state.musicOn) startAmbientMusic(); }, { once: true });
     document.getElementById('settingsBtn').addEventListener('click', () => openModal('settings'));
+    const rtBtn = document.getElementById('recordsTopBtn'); if (rtBtn) rtBtn.addEventListener('click', () => openModal('records'));
     document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
     modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
     document.querySelectorAll('.nav-card-btn').forEach(btn => btn.addEventListener('click', () => openModal(btn.dataset.modal)));

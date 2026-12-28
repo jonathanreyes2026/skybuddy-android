@@ -48,6 +48,32 @@ jobs:
           if [ ! -d "android" ]; then npx cap add android; fi
           npx cap sync android
 
+      - name: Generate Android launcher icons
+        run: |
+          set -euo pipefail
+          if ! command -v convert >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq imagemagick
+          fi
+          source="assets/icon.png"
+          resources="android/app/src/main/res"
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            case "$density" in
+              mdpi) size=48; foreground_size=78; canvas_size=108 ;;
+              hdpi) size=72; foreground_size=117; canvas_size=162 ;;
+              xhdpi) size=96; foreground_size=156; canvas_size=216 ;;
+              xxhdpi) size=144; foreground_size=234; canvas_size=324 ;;
+              xxxhdpi) size=192; foreground_size=312; canvas_size=432 ;;
+            esac
+            directory="$resources/mipmap-$density"
+            mkdir -p "$directory"
+            convert "$source" -resize "${size}x${size}!" "$directory/ic_launcher.png"
+            convert "$source" -resize "${size}x${size}!" "$directory/ic_launcher_round.png"
+            convert "$source" -resize "${foreground_size}x${foreground_size}" \
+              -background none -gravity center -extent "${canvas_size}x${canvas_size}" \
+              "$directory/ic_launcher_foreground.png"
+          done
+
       - name: Inject AdMob App ID & permissions into AndroidManifest.xml
         env:
           ADMOB_CONFIGURED_APP_ID: ${{ steps.admob.outputs.app_id }}
