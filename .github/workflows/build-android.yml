@@ -48,6 +48,35 @@ jobs:
           if [ ! -d "android" ]; then npx cap add android; fi
           npx cap sync android
 
+      - name: Configure Android SDK and version
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          variables_path = Path("android/variables.gradle")
+          variables = variables_path.read_text()
+          variables, min_sdk_count = re.subn(
+              r"(?m)^(\s*minSdkVersion\s*=\s*)22(\s*)$",
+              r"\g<1>24\g<2>",
+              variables,
+          )
+          if min_sdk_count != 1:
+              raise SystemExit("Could not update minSdkVersion in android/variables.gradle")
+          variables_path.write_text(variables)
+
+          app_gradle_path = Path("android/app/build.gradle")
+          app_gradle = app_gradle_path.read_text()
+          app_gradle, version_code_count = re.subn(
+              r"(?m)^(\s*versionCode\s+)1(\s*(?://.*)?)$",
+              r"\g<1>2\g<2>",
+              app_gradle,
+          )
+          if version_code_count != 1:
+              raise SystemExit("Could not increment versionCode in android/app/build.gradle")
+          app_gradle_path.write_text(app_gradle)
+          PY
+
       - name: Generate Android launcher icons
         run: |
           set -euo pipefail
