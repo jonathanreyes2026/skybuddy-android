@@ -4,6 +4,7 @@
   "description": "SKYBUDDY mobile game by Pacífico Games packaged with Capacitor and Google AdMob",
   "private": true,
   "scripts": {
+    "test": "node --test",
     "cap:init": "npx cap add android",
     "cap:sync": "npx cap sync android",
     "cap:open": "npx cap open android"

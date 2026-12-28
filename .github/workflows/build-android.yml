@@ -36,6 +36,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run JavaScript regression tests
+        run: npm test
+
       - name: Configure AdMob IDs
         id: admob
         run: node scripts/configure-admob.mjs
