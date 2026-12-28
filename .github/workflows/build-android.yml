@@ -88,10 +88,9 @@ jobs:
           if version_code_count != 1:
               raise SystemExit("Could not set versionCode to 4 in android/app/build.gradle")
           app_gradle, version_name_count = re.subn(
-              r'(?m)^(\s*versionName\s+)"[^"]*"(\s*)$',
+              r'(?m)^(\s*versionName\s+)"[^"]+"(\s*(?://.*)?)$',
               r'\g<1>"1.0.1"\g<2>',
               app_gradle,
-              count=1,
           )
           if version_name_count != 1:
               raise SystemExit("Could not set versionName to 1.0.1 in android/app/build.gradle")
@@ -120,107 +119,62 @@ jobs:
           wrapper_path.write_text(wrapper)
           PY
 
-      - name: Enable immersive fullscreen in MainActivity
-
+      - name: Enable immersive fullscreen in MainActivity.java
         run: |
-
           python3 - <<'PY'
-
-          import re
-
           from pathlib import Path
 
-          matches = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
+          main_activities = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
+          if not main_activities:
+              raise SystemExit("Could not find MainActivity.java")
+          ma_path = main_activities[0]
+          pkg_line = next((l for l in ma_path.read_text().splitlines() if l.startswith("package ")), None)
+          if not pkg_line:
+              raise SystemExit("Could not find package declaration in MainActivity.java")
+          ma_path.write_text(f"""{pkg_line}
 
-          if len(matches) != 1:
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.WindowManager;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
 
-              raise SystemExit(f"Expected 1 MainActivity.java, found {len(matches)}")
+          public class MainActivity extends BridgeActivity {{
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {{
+                  super.onCreate(savedInstanceState);
+                  getWindow().getDecorView().setBackgroundColor(Color.parseColor("#0a1430"));
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  hideSystemBars();
+              }}
 
-          path = matches[0]
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {{
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) {{
+                      hideSystemBars();
+                  }}
+              }}
 
-          pkg = re.search(r"package\s+[\w.]+;", path.read_text()).group(0)
-
-          path.write_text(pkg + """
-
-      import android.graphics.Color;
-
-      import android.os.Bundle;
-
-      import androidx.core.view.WindowCompat;
-
-      import androidx.core.view.WindowInsetsCompat;
-
-      import androidx.core.view.WindowInsetsControllerCompat;
-
-      import com.getcapacitor.BridgeActivity;
-
-
-      public class MainActivity extends BridgeActivity {
-
-          @Override
-
-          protected void onCreate(Bundle savedInstanceState) {
-
-              super.onCreate(savedInstanceState);
-
-              enableImmersiveMode();
-
-          }
-
-
-          @Override
-
-          public void onWindowFocusChanged(boolean hasFocus) {
-
-              super.onWindowFocusChanged(hasFocus);
-
-              if (hasFocus) {
-
-                  enableImmersiveMode();
-
-              }
-
-          }
-
-
-          private void enableImmersiveMode() {
-
-              WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-
-              getWindow().getDecorView().setBackgroundColor(Color.parseColor("#0a1430"));
-
-              WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-
-              if (controller != null) {
-
-                  controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-
-                  controller.hide(WindowInsetsCompat.Type.systemBars());
-
-              }
-
-          }
-
-      }
-
-      """)
-
+              private void hideSystemBars() {{
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                  View decorView = getWindow().getDecorView();
+                  WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), decorView);
+                  if (controller != null) {{
+                      controller.setSystemBarsBehavior(
+                          WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                      );
+                      controller.hide(WindowInsetsCompat.Type.systemBars());
+                  }}
+              }}
+          }}
+          """)
           PY
 
-
-      - name: Generate Android launcher icons<1>"1.0.1"\g<2>',
-
-          app_gradle,
-
-          count=1,
-
-      )
-
-      if version_name_count != 1:
-
-          raise SystemExit("Could not set versionName to 1.0.1 in android/app/build.gradle")
-
-      app_gradle_path.write_text(app_gradle)
+      - name: Generate Android launcher icons
         run: |
           set -euo pipefail
           if ! command -v convert >/dev/null; then
