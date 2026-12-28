@@ -6,7 +6,7 @@
       {
         id: 'celestial', name: 'Islas Celestiales',
         desc: 'Castillo flotante, cascadas arcoíris y pilares rúnicos.',
-        icon: '🏰', imgId: 'imgCelestial', unlockCost: 0, costType: 'coins', speed: 230, gap: 180,
+        icon: '🏰', imgId: 'imgCelestial', unlockCost: 0, costType: 'coins', speed: 235, gap: 176,
         sky: ['#3fa7f5', '#7fd4ff', '#d2f2ff'],
         pillarBase: '#bfb199', pillarDark: '#695c48', pillarLight: '#ebe2cf',
         rune: '#3df5ff', moss: '#4cc44b', mossDark: '#236e2c', mote: 'rgba(255,250,210,0.75)'
@@ -14,7 +14,7 @@
       {
         id: 'volcano', name: 'Volcán Infernal',
         desc: 'Cascadas de lava, ceniza dorada y basalto volcánico.',
-        icon: '🌋', imgId: 'imgVolcano', unlockCost: 45, costType: 'coins', speed: 252, gap: 168,
+        icon: '🌋', imgId: 'imgVolcano', unlockCost: 45, costType: 'coins', speed: 235, gap: 176,
         sky: ['#2e0e14', '#8f2516', '#ff7b24'],
         pillarBase: '#4d3b3e', pillarDark: '#211517', pillarLight: '#75575c',
         rune: '#ff801f', moss: '#ff5100', mossDark: '#851b00', mote: 'rgba(255,190,85,0.85)'
@@ -22,7 +22,7 @@
       {
         id: 'city', name: 'Ciudad Neón',
         desc: 'Rascacielos futuristas, luna brillante y energía cian.',
-        icon: '🌃', imgId: 'imgCity', unlockCost: 10, costType: 'gems', speed: 280, gap: 158,
+        icon: '🌃', imgId: 'imgCity', unlockCost: 10, costType: 'gems', speed: 235, gap: 176,
         sky: ['#0b0f3b', '#261c6e', '#7e289c'],
         pillarBase: '#2d3269', pillarDark: '#121536', pillarLight: '#5862ba',
         rune: '#ff4be8', moss: '#3df5ff', mossDark: '#0b758c', mote: 'rgba(130,245,255,0.8)'
@@ -30,7 +30,7 @@
       {
         id: 'space', name: 'Espacio Cósmico',
         desc: 'Planeta anillado, nebulosas y estrellas vivas.',
-        icon: '🪐', imgId: 'imgSpace', unlockCost: 16, costType: 'gems', speed: 305, gap: 148,
+        icon: '🪐', imgId: 'imgSpace', unlockCost: 16, costType: 'gems', speed: 235, gap: 176,
         sky: ['#07071f', '#1c124f', '#512b87'],
         pillarBase: '#3f357a', pillarDark: '#18123b', pillarLight: '#7c6cd1',
         rune: '#ffe45e', moss: '#9f6bff', mossDark: '#4a218f', mote: 'rgba(255,240,175,0.85)'
@@ -38,7 +38,7 @@
       {
         id: 'beach', name: 'Playa Tropical',
         desc: 'Brisa marina, sol radiante y mar turquesa.',
-        icon: '🏖️', imgId: 'imgBeach', unlockCost: 85, costType: 'coins', speed: 264, gap: 162,
+        icon: '🏖️', imgId: 'imgBeach', unlockCost: 85, costType: 'coins', speed: 235, gap: 176,
         sky: ['#1e96e8', '#5fd6f2', '#fff0b3'],
         pillarBase: '#d4be8e', pillarDark: '#8c744c', pillarLight: '#f5e7c4',
         rune: '#27f0e6', moss: '#42c466', mossDark: '#1c7840', mote: 'rgba(255,255,220,0.7)'
@@ -46,7 +46,7 @@
       {
         id: 'snow', name: 'Cumbre Nevada',
         desc: 'Montañas heladas y columnas de cristal ártico.',
-        icon: '🏔️', imgId: 'imgSnow', unlockCost: 140, costType: 'coins', speed: 292, gap: 152,
+        icon: '🏔️', imgId: 'imgSnow', unlockCost: 140, costType: 'coins', speed: 235, gap: 176,
         sky: ['#245fa6', '#6eb8ed', '#e6f7ff'],
         pillarBase: '#9fd8f5', pillarDark: '#4d82a8', pillarLight: '#e3f7ff',
         rune: '#6ef7ff', moss: '#ffffff', mossDark: '#9bcce8', mote: 'rgba(255,255,255,0.85)'
@@ -80,9 +80,19 @@
     const TRAILS = [
       { id: 'spark', name: 'Chispas Celestiales', desc: 'Estela brillante celeste y dorada.', icon: '✨', cost: 0, costType: 'coins', colors: ['#7cf7ff', '#ffffff', '#ffcb52'] },
       { id: 'fire', name: 'Estela Solar', desc: 'Rastro dorado de alta energía.', icon: '🔥', cost: 40, costType: 'coins', colors: ['#fff078', '#ff8811', '#ff4d29'] },
-      { id: 'neon', name: 'Pulso Neón', desc: 'Cinta cibernética fucsia y cian.', icon: '💜', cost: 8, costType: 'gems', colors: ['#ff4be8', '#3df5ff', '#b37dff'] }
+      { id: 'neon', name: 'Pulso Neón', desc: 'Cinta cibernética fucsia y cian.', icon: '💜', cost: 8, costType: 'gems', colors: ['#ff4be8', '#3df5ff', '#b37dff'] },
+        { id: 'rainbow', name: 'Arcoíris Mágico', desc: 'Colores vibrantes en cada aleteo.', icon: '🌈', cost: 55, costType: 'coins', colors: ['#ff4b5c', '#ffe45e', '#43f08c', '#3df5ff', '#b37dff'] },
+        { id: 'ice', name: 'Escarcha Ártica', desc: 'Cristales helados y destellos azules.', icon: '❄️', cost: 60, costType: 'coins', colors: ['#e3f7ff', '#7cf7ff', '#3da5ff'] },
+        { id: 'cosmic', name: 'Polvo Cósmico', desc: 'Estrellas doradas sobre estela violeta.', icon: '🌠', cost: 12, costType: 'gems', colors: ['#ffe45e', '#c77dff', '#5cf2ff'] }
     ];
 
+   const EVENTS = [
+       { id: 'castillo_20', name: 'Torneo del Castillo Celeste', desc: 'Acumula 20 puntos entre partidas.', icon: '👑', stat: 'eventProgress', target: 20, rewardGems: 10, rewardCoins: 0, rewardStars: 2 },
+       { id: 'fiebre_monedas', name: 'Fiebre de Monedas', desc: 'Reúne 50 monedas en total.', icon: '🪙', stat: 'totalCoinsEarned', target: 50, rewardGems: 0, rewardCoins: 60, rewardStars: 0 },
+       { id: 'maestro_pulso', name: 'Festival del Viento', desc: 'Usa Pulso de Viento 10 veces.', icon: '💨', stat: 'totalPulses', target: 10, rewardGems: 8, rewardCoins: 0, rewardStars: 0 },
+       { id: 'explorador_8', name: 'Maratón Aéreo', desc: 'Completa 8 partidas en cualquier mundo.', icon: '🚀', stat: 'totalRuns', target: 8, rewardGems: 0, rewardCoins: 75, rewardStars: 1 },
+       { id: 'leyenda_15', name: 'Desafío de Leyendas', desc: 'Alcanza 15 puntos en una sola partida.', icon: '⭐', stat: 'bestScore', target: 15, rewardGems: 15, rewardCoins: 0, rewardStars: 3 }
+       ];
     const ACHIEVEMENTS = [
       { id: 'first', name: 'Primer Vuelo', desc: 'Pasa tu primer pilar rúnico.', icon: '🐣', target: 1, stat: 'bestScore', reward: 20, rType: 'coins' },
       { id: 'sky10', name: 'Piloto Celeste', desc: 'Llega a 10 puntos en una partida.', icon: '⭐', target: 10, stat: 'bestScore', reward: 35, rType: 'coins' },
@@ -96,7 +106,7 @@
       totalCoinsEarned: 26, totalGemsEarned: 5, totalPulses: 0, totalRuns: 0,
       selectedWorld: 'celestial', selectedChar: 'skybuddy', selectedAcc: 'goggles', selectedTrail: 'spark',
       unlockedWorlds: ['celestial'], unlockedChars: ['skybuddy', 'tigris', 'pio', 'lumina'], unlockedAcc: ['goggles', 'none'], unlockedTrails: ['spark'],
-      claimedChallenges: [], claimedAchievements: [], eventProgress: 0, eventClaimed: false,
+      claimedChallenges: [], claimedAchievements: [], claimedEvents: [], claimedEvents: [], eventProgress: 0, eventClaimed: false,
       soundOn: true, musicOn: true, easyMode: false
     };
 
@@ -105,7 +115,7 @@
     WORLDS,
     CHARS,
     ACCESSORIES,
-    TRAILS,
+    TRAILS, EVENTS,
     ACHIEVEMENTS,
     defaultState
   };
