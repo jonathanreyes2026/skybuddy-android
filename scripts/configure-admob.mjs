@@ -7,6 +7,13 @@ const testIds = {
   rewardedId: 'ca-app-pub-3940256099942544/5224354917'
 };
 
+const defaultIds = {
+  appId: 'ca-app-pub-7829911765906889~4367721387',
+  bannerId: 'ca-app-pub-7829911765906889/2677806510',
+  interstitialId: 'ca-app-pub-7829911765906889/9490626879',
+  rewardedId: 'ca-app-pub-7829911765906889/7833609477'
+};
+
 const suppliedIds = {
   appId: process.env.ADMOB_APP_ID?.trim() ?? '',
   bannerId: process.env.ADMOB_BANNER_ID?.trim() ?? '',
@@ -17,10 +24,10 @@ const anyIdsSupplied = Object.values(suppliedIds).some(Boolean);
 const allIdsSupplied = Object.values(suppliedIds).every(Boolean);
 
 if (anyIdsSupplied && !allIdsSupplied) {
-  throw new Error('Define all four AdMob repository variables together, or leave all four empty to use Google test IDs.');
+  throw new Error('Define all four AdMob repository variables together, or leave all four empty to use the configured production IDs.');
 }
 
-const ids = allIdsSupplied ? suppliedIds : testIds;
+const ids = allIdsSupplied ? suppliedIds : defaultIds;
 const isAllTestIds = Object.keys(testIds).every((key) => ids[key] === testIds[key]);
 const hasMixedTestAndProductionIds = Object.keys(testIds).some((key) => ids[key] === testIds[key]) && !isAllTestIds;
 if (hasMixedTestAndProductionIds) {
@@ -55,6 +62,14 @@ function updateJsConfig(filePath) {
     }
     const serialized = typeof value === 'boolean' ? String(value) : `'${value}'`;
     source = source.replace(pattern, `$1${serialized}`);
+  }
+  if (filePath === 'www/index.html') {
+    const previewPattern = /(<div class="ad-id-chip" id="adPreviewUnit">)[^<]*(<\/div>)/g;
+    const previewMatches = [...source.matchAll(previewPattern)];
+    if (previewMatches.length !== 1) {
+      throw new Error(`Expected exactly one rewarded ad preview ID in ${filePath}, found ${previewMatches.length}.`);
+    }
+    source = source.replace(previewPattern, `$1${ids.rewardedId}$2`);
   }
   fs.writeFileSync(filePath, source);
 }

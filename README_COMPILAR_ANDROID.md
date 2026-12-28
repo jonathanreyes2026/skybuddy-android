@@ -1,36 +1,36 @@
 # SKYBUDDY para Android con Capacitor y Google AdMob
 
-Este repositorio contiene el juego en `www/index.html`, la integración Android con `@capacitor-community/admob` y los **IDs oficiales de prueba de Google** como valores predeterminados. La app no empezará a mostrar anuncios que generen ingresos hasta que registres la app y sus bloques en tu propia cuenta de AdMob y configures esos IDs.
+Este repositorio contiene el juego en `www/index.html` y la integración Android con `@capacitor-community/admob`. Ya están configurados los IDs reales de AdMob de SKYBUDDY. El banner solo aparece en el menú principal; no hay anuncios durante el vuelo. El intersticial conserva la frecuencia y espera anti-spam existentes, y el recompensado duplica las monedas de la partida.
 
 ## Probar la app
 
-1. Ejecuta el workflow **Build SKYBUDDY Android APK** en GitHub Actions (o abre un pull request hacia `main`).
-2. Descarga el artefacto `SKYBUDDY-debug-apk` cuando termine el workflow.
-3. Instala `app-debug.apk` en un dispositivo Android. Esta es una compilación de depuración para pruebas, no la versión que se sube a producción en Google Play.
-4. En modo de prueba usa exclusivamente los anuncios de prueba. No hagas clic en anuncios reales durante las pruebas.
+1. Ejecuta **Build SKYBUDDY Android APK and AAB** en GitHub Actions (o abre un pull request hacia `main`).
+2. Descarga `SKYBUDDY-debug-apk` para instalar y probar `app-debug.apk`.
+3. Descarga `SKYBUDDY-release-aab` para obtener `app-release.aab`. Sin credenciales de firma el AAB se compila, pero no se puede subir a Google Play.
 
-## Configurar tu cuenta de AdMob
+## IDs de AdMob configurados
 
-1. Inicia sesión en [Google AdMob](https://apps.admob.com/) con tu cuenta y registra una app Android con el mismo ID de paquete de Play Console: `com.pacificogames.skybuddy`.
-2. Crea bloques de anuncios de tipo banner, intersticial y recompensado, y copia el ID de app y los tres IDs de bloque.
-3. En GitHub, abre **Settings → Secrets and variables → Actions → Variables** del repositorio y crea estas cuatro variables (son IDs públicos de AdMob, no contraseñas):
-   - `ADMOB_APP_ID`
-   - `ADMOB_BANNER_ID`
-   - `ADMOB_INTERSTITIAL_ID`
-   - `ADMOB_REWARDED_ID`
-4. Configura las cuatro variables juntas. El workflow las valida y aplica a `www/index.html`, `src/admob-config.js`, `capacitor.config.json` y al manifiesto Android generado. Si faltan todas, la compilación usa los IDs oficiales de prueba; si solo falta alguna, se mezclan IDs de prueba y de producción o los IDs pertenecen a editores distintos, la compilación falla para evitar una configuración accidental.
-5. Ejecuta de nuevo el workflow después de guardar los cambios; por ahora genera un APK de depuración para comprobar la configuración, no un paquete de producción para Google Play.
+- App: `ca-app-pub-7829911765906889~4367721387`
+- Banner (menú principal): `ca-app-pub-7829911765906889/2677806510`
+- Intersticial: `ca-app-pub-7829911765906889/9490626879`
+- Recompensado (×2 monedas): `ca-app-pub-7829911765906889/7833609477`
 
-Los IDs oficiales de prueba que se usan por defecto son:
+Estos IDs son públicos y están como valores predeterminados en el repositorio. Si necesitas sustituirlos, define las cuatro variables opcionales `ADMOB_APP_ID`, `ADMOB_BANNER_ID`, `ADMOB_INTERSTITIAL_ID` y `ADMOB_REWARDED_ID` en **Settings → Secrets and variables → Actions → Variables**; deben configurarse todas juntas.
 
-- App: `ca-app-pub-3940256099942544~3347511713`
-- Banner: `ca-app-pub-3940256099942544/6300978111`
-- Intersticial: `ca-app-pub-3940256099942544/1033173712`
-- Recompensado: `ca-app-pub-3940256099942544/5224354917`
+## Firma del AAB
+
+Para firmar automáticamente el AAB, configura estos cuatro **Actions secrets** con la clave de carga de Android:
+
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+Configúralos todos juntos. Si no hay ninguno, el workflow crea el AAB sin firma; si falta alguno, el workflow falla explícitamente. No subas el keystore ni sus contraseñas al repositorio.
 
 ## Publicación en Google Play
 
-El workflow actual produce únicamente un **APK de depuración**. Para publicar, hace falta generar un **Android App Bundle (AAB) de lanzamiento** firmado con la clave de carga de la app; este repositorio todavía no automatiza esa firma ni sube a Play Console.
+El workflow produce un **APK de depuración** y un **AAB de lanzamiento**. Para subirlo a Play Console el AAB debe estar firmado con la clave de carga de la app. El workflow firma el AAB si los cuatro secrets están configurados; no publica automáticamente en Play Console.
 
 Antes de publicar:
 

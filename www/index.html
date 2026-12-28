@@ -714,10 +714,10 @@
     <!-- AdMob Test Preview Modal (browser fallback when native Capacitor SDK is absent) -->
     <div class="modal-backdrop" id="adPreviewBackdrop">
       <div class="ad-overlay-box">
-        <span class="ad-badge" id="adPreviewBadge">Anuncio de prueba · Google AdMob</span>
+        <span class="ad-badge" id="adPreviewBadge">Vista previa · Google AdMob</span>
         <h3 id="adPreviewTitle" style="font-size:20px;font-weight:900;color:#fff;">Video con recompensa</h3>
-        <p id="adPreviewDesc" style="font-size:12.5px;color:#d5e8ff;line-height:1.45;">Simulación segura con ID de prueba oficial de Google para Android.</p>
-        <div class="ad-id-chip" id="adPreviewUnit">ca-app-pub-3940256099942544/5224354917</div>
+        <p id="adPreviewDesc" style="font-size:12.5px;color:#d5e8ff;line-height:1.45;">Vista previa local; los anuncios reales solo se muestran en la app Android.</p>
+        <div class="ad-id-chip" id="adPreviewUnit">ca-app-pub-7829911765906889/7833609477</div>
         <button class="play-btn" id="adPreviewCloseBtn" style="font-size:15px;padding:10px 16px;" disabled>Espera 3s...</button>
       </div>
     </div>
@@ -729,13 +729,13 @@
   (() => {
     const STORAGE_KEY = 'sky_buddy_admob_v7';
 
-    // Google AdMob Official Android Test IDs (replace with Pacífico Games production IDs before Play Store launch)
+    // IDs reales de Google AdMob para SKYBUDDY.
     const ADMOB_CONFIG = {
-      testMode: true,
-      appId: 'ca-app-pub-3940256099942544~3347511713',
-      bannerId: 'ca-app-pub-3940256099942544/6300978111',
-      interstitialId: 'ca-app-pub-3940256099942544/1033173712',
-      rewardedId: 'ca-app-pub-3940256099942544/5224354917',
+      testMode: false,
+      appId: 'ca-app-pub-7829911765906889~4367721387',
+      bannerId: 'ca-app-pub-7829911765906889/2677806510',
+      interstitialId: 'ca-app-pub-7829911765906889/9490626879',
+      rewardedId: 'ca-app-pub-7829911765906889/7833609477',
       interstitialEveryRuns: 3,
       interstitialCooldownMs: 45000
     };

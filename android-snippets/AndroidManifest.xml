@@ -12,10 +12,10 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
-        <!-- ID DE APLICACIÓN DE PRUEBA DE GOOGLE ADMOB (reemplazar antes de publicar) -->
+        <!-- ID real de aplicación de Google AdMob para SKYBUDDY -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-7829911765906889~4367721387" />
 
         <!-- Desactiva el inicio automático si prefieres inicializar manualmente tras consentimiento -->
         <meta-data

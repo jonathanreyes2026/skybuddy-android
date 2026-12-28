@@ -1,4 +1,4 @@
-name: Build SKYBUDDY Android APK
+name: Build SKYBUDDY Android APK and AAB
 
 on:
   workflow_dispatch:
@@ -74,8 +74,89 @@ jobs:
       - name: Build Debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
 
-      - name: Upload APK artifact
+      - name: Configure optional release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/skybuddy-release.keystore
+        run: |
+          set -euo pipefail
+          configured=0
+          [ -z "$ANDROID_KEYSTORE_BASE64" ] || configured=$((configured + 1))
+          [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || configured=$((configured + 1))
+          [ -z "$ANDROID_KEY_ALIAS" ] || configured=$((configured + 1))
+          [ -z "$ANDROID_KEY_PASSWORD" ] || configured=$((configured + 1))
+
+          if [ "$configured" -eq 0 ]; then
+            echo "Signing secrets are not configured; the release AAB will be unsigned."
+            exit 0
+          fi
+          if [ "$configured" -ne 4 ]; then
+            echo "::error::Configure all four Android signing secrets, or leave all four unset."
+            exit 1
+          fi
+
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          if [ ! -s "$ANDROID_KEYSTORE_PATH" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 did not produce a keystore file."
+            exit 1
+          fi
+          keytool -list -keystore "$ANDROID_KEYSTORE_PATH" \
+            -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -alias "$ANDROID_KEY_ALIAS" >/dev/null
+
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          path = Path("android/app/build.gradle")
+          source = path.read_text()
+          build_types = list(re.finditer(r"(?m)^([ \t]*)buildTypes[ \t]*\{", source))
+          release_blocks = list(re.finditer(r"(?m)^([ \t]*)release[ \t]*\{", source))
+          if len(build_types) != 1 or len(release_blocks) != 1:
+              raise SystemExit("Could not identify the generated Android release build type for signing.")
+
+          indent = build_types[0].group(1)
+          signing_config = (
+              f"{indent}signingConfigs {{\n"
+              f"{indent}    release {{\n"
+              f'{indent}        storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))\n'
+              f'{indent}        storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")\n'
+              f'{indent}        keyAlias System.getenv("ANDROID_KEY_ALIAS")\n'
+              f'{indent}        keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n'
+              f"{indent}    }}\n"
+              f"{indent}}}\n"
+          )
+          source = source[:build_types[0].start()] + signing_config + source[build_types[0].start():]
+          build_types = re.search(r"(?m)^([ \t]*)buildTypes[ \t]*\{", source)
+          if build_types is None:
+              raise SystemExit("Could not find Android build types after adding the signing configuration.")
+          release_block = re.search(r"(?m)^([ \t]*)release[ \t]*\{", source[build_types.end():])
+          if release_block is None:
+              raise SystemExit("Could not add release signing configuration.")
+          insertion = build_types.end() + release_block.end()
+          source = source[:insertion] + "\n" + release_block.group(1) + "    signingConfig signingConfigs.release" + source[insertion:]
+          path.write_text(source)
+          PY
+
+      - name: Build Release AAB
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/skybuddy-release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: cd android && ./gradlew bundleRelease
+
+      - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: SKYBUDDY-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload Release AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SKYBUDDY-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
