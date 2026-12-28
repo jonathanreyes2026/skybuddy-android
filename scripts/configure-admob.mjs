@@ -63,18 +63,40 @@ function updateJsConfig(filePath) {
     const serialized = typeof value === 'boolean' ? String(value) : `'${value}'`;
     source = source.replace(pattern, `$1${serialized}`);
   }
-  if (filePath === 'www/index.html') {
-    const previewPattern = /(<div class="ad-id-chip" id="adPreviewUnit">)[^<]*(<\/div>)/g;
-    const previewMatches = [...source.matchAll(previewPattern)];
-    if (previewMatches.length !== 1) {
-      throw new Error(`Expected exactly one rewarded ad preview ID in ${filePath}, found ${previewMatches.length}.`);
-    }
-    source = source.replace(previewPattern, `$1${ids.rewardedId}$2`);
-  }
   fs.writeFileSync(filePath, source);
 }
 
-updateJsConfig('www/index.html');
+function updateBrowserConfig(filePath) {
+  let source = fs.readFileSync(filePath, 'utf8');
+  const productionIdsPattern = /(const PRODUCTION_IDS = \{)([\s\S]*?)(\n  \};)/g;
+  const productionIdsMatches = [...source.matchAll(productionIdsPattern)];
+  if (productionIdsMatches.length !== 1) {
+    throw new Error(`Expected exactly one PRODUCTION_IDS object in ${filePath}, found ${productionIdsMatches.length}.`);
+  }
+
+  if (!testMode) {
+    let productionIds = productionIdsMatches[0][2];
+    for (const [key, value] of Object.entries(ids)) {
+      const propertyPattern = new RegExp(`(^\\s*${key}:\\s*)'[^'\\r\\n]*'(?=\\s*,?(?:\\s*\\/\\/[^\\r\\n]*)?$)`, 'gm');
+      const matches = productionIds.match(propertyPattern) ?? [];
+      if (matches.length !== 1) {
+        throw new Error(`Expected exactly one ${key} property in PRODUCTION_IDS in ${filePath}, found ${matches.length}.`);
+      }
+      productionIds = productionIds.replace(propertyPattern, `$1'${value}'`);
+    }
+    source = source.replace(productionIdsPattern, (_match, prefix, _body, suffix) => `${prefix}${productionIds}${suffix}`);
+  }
+
+  const testModePattern = /(const testMode\s*=\s*)(?:true|false)(\s*;)/g;
+  const testModeMatches = [...source.matchAll(testModePattern)];
+  if (testModeMatches.length !== 1) {
+    throw new Error(`Expected exactly one testMode declaration in ${filePath}, found ${testModeMatches.length}.`);
+  }
+  source = source.replace(testModePattern, `$1${testMode}$2`);
+  fs.writeFileSync(filePath, source);
+}
+
+updateBrowserConfig('www/js/config.js');
 updateJsConfig('src/admob-config.js');
 
 const capacitorConfigPath = 'capacitor.config.json';

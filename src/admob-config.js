@@ -1,7 +1,7 @@
 /**
  * Configuración centralizada de Google AdMob para SKYBUDDY (Pacífico Games).
  *
- * IDs reales de SKYBUDDY. El workflow los aplica también al HTML y al manifiesto Android.
+ * IDs reales de SKYBUDDY. El workflow los aplica también a la configuración web y al manifiesto Android.
  */
 export const ADMOB_CONFIG = {
   testMode: false,
