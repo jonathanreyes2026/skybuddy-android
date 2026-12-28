@@ -4,9 +4,13 @@ Este repositorio contiene el juego en `www/index.html` y la integración Android
 
 ## Probar la app
 
-1. Ejecuta **Build SKYBUDDY Android APK and AAB** en GitHub Actions (o abre un pull request hacia `main`).
+1. Ejecuta **Build SKYBUDDY Android APK and AAB** en GitHub Actions (o marca como listo para revisión un pull request hacia `main`; los borradores no compilan automáticamente).
 2. Descarga `SKYBUDDY-debug-apk` para instalar y probar `app-debug.apk`.
 3. Descarga `SKYBUDDY-release-aab` para obtener `app-release.aab`. Sin credenciales de firma el AAB se compila, pero no se puede subir a Google Play.
+
+## Interfaz y audio
+
+El juego conserva sus mundos, personajes, controles y progreso local, con una interfaz adaptada a pantallas pequeñas y áreas seguras de Android. La música ambiental original y los efectos se sintetizan localmente con Web Audio; los botones de música y efectos permiten silenciarlos por separado, y la preferencia se guarda junto al progreso. Hay señales para volar, seleccionar personajes, recoger monedas y cristales, conseguir récords o recompensas y terminar una partida.
 
 ## IDs de AdMob configurados
 
