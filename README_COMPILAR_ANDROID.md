@@ -2,9 +2,13 @@
 
 Este repositorio contiene el juego en `www/index.html` y la integración Android con `@capacitor-community/admob`. Ya están configurados los IDs reales de AdMob de SKYBUDDY. El banner solo aparece en el menú principal; no hay anuncios durante el vuelo. El intersticial conserva la frecuencia y espera anti-spam existentes, y el recompensado duplica las monedas de la partida.
 
+La renovación mantiene los seis compañeros y los seis mundos existentes, añade seis compañeros y dos mundos, y reúne tienda, colección, misiones diarias/semanales, eventos y recompensas. Imán, escudo y turbo se activan durante el vuelo desde los botones o con `1`, `2` y `3`; el Pulso de Viento conserva `Shift` y `X`. Los saldos y desbloqueos anteriores se migran sin reiniciarse.
+
 ## Probar la app
 
-1. Ejecuta **Build SKYBUDDY Android APK and AAB** en GitHub Actions (o marca como listo para revisión un pull request hacia `main`; los borradores no compilan automáticamente).
+Antes de compilar, ejecuta `npm ci` y `npm test` para comprobar el juego, la migración de progreso, las misiones, los controles y los identificadores de AdMob.
+
+1. Ejecuta **Build SKYBUDDY Android APK and AAB** en GitHub Actions (o marca como listo para revisión un pull request hacia `main`; los borradores no compilan automáticamente). El workflow ejecuta las pruebas de JavaScript antes de compilar.
 2. Descarga `SKYBUDDY-debug-apk` para instalar y probar `app-debug.apk`.
 3. Descarga `SKYBUDDY-release-aab` para obtener `app-release.aab`. Sin credenciales de firma el AAB se compila, pero no se puede subir a Google Play.
 

@@ -156,6 +156,34 @@
 
     .play-controls.active { display: flex; }
 
+    .power-btn {
+      position: relative;
+      pointer-events: auto;
+      min-width: 0;
+      min-height: 54px;
+      flex: 1 1 calc(33.333% - 6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      overflow: hidden;
+      border: 1.5px solid rgba(175, 232, 255, 0.82);
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(49, 107, 190, 0.97), rgba(18, 42, 111, 0.98));
+      color: #fff;
+      box-shadow: 0 4px 0 rgba(5, 21, 70, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      cursor: pointer;
+    }
+
+    .power-btn:active:not(:disabled) { transform: translateY(2px); }
+    .power-btn:disabled { filter: saturate(0.62); }
+    .power-btn.active { border-color: #fff39a; box-shadow: 0 0 16px rgba(121, 232, 255, 0.34), 0 4px 0 rgba(5, 21, 70, 0.92); }
+    .power-icon { font-size: 20px; line-height: 1; }
+    .power-label { font-size: 10px; font-weight: 900; line-height: 1.2; }
+    .power-status { color: #bfeaff; font-size: 8px; font-weight: 800; }
+    .power-cd-bar { position: absolute; inset: auto auto 0 0; height: 3px; width: 0; background: #fff275; transition: width 0.12s linear; }
+
     .pulse-btn {
       pointer-events: auto;
       position: relative;
@@ -693,6 +721,299 @@
       .logo-badge { animation: none; }
       .item-card, .nav-card-btn, .play-btn { transition: none; }
     }
+
+    /* Magical collection and touch-first menu refresh */
+    :root {
+      --glass-surface: rgba(11, 27, 69, 0.88);
+      --glass-border: rgba(168, 232, 255, 0.72);
+    }
+
+    #game-wrap {
+      background:
+        radial-gradient(ellipse at 50% 20%, rgba(123, 223, 255, 0.24), transparent 36%),
+        radial-gradient(ellipse at 12% 82%, rgba(255, 135, 205, 0.14), transparent 35%),
+        linear-gradient(180deg, #172d68 0%, #101c4b 52%, #08132f 100%);
+    }
+
+    #game-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.55;
+      background:
+        radial-gradient(ellipse at 12% 23%, rgba(255, 255, 255, 0.5) 0 1px, transparent 2px),
+        radial-gradient(ellipse at 82% 18%, rgba(255, 242, 117, 0.72) 0 1.5px, transparent 2.5px),
+        radial-gradient(ellipse at 91% 60%, rgba(255, 255, 255, 0.62) 0 1px, transparent 2px);
+      background-size: 173px 191px, 227px 239px, 281px 211px;
+    }
+
+    .top-bar {
+      top: env(safe-area-inset-top, 0px);
+      padding: 9px 12px;
+    }
+
+    .hud-pill {
+      min-height: 34px;
+      border-radius: 14px;
+      border-color: rgba(181, 235, 255, 0.78);
+      background: linear-gradient(165deg, rgba(47, 94, 166, 0.96), rgba(12, 30, 77, 0.96));
+      box-shadow: 0 4px 0 rgba(3, 13, 47, 0.74), 0 0 18px rgba(78, 198, 255, 0.16),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .hud-icon-btn {
+      border-radius: 14px;
+      border-color: rgba(181, 235, 255, 0.7);
+      background: linear-gradient(155deg, #467ddd, #21499f 72%, #173978);
+    }
+
+    .overlay {
+      justify-content: flex-start;
+      gap: clamp(8px, 1.4vh, 14px);
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      padding: max(62px, calc(env(safe-area-inset-top, 0px) + 52px)) 12px max(10px, env(safe-area-inset-bottom, 0px));
+    }
+
+    .overlay::-webkit-scrollbar,
+    .modal-body::-webkit-scrollbar { display: none; }
+
+    .logo-wrap { flex-shrink: 0; }
+
+    .logo-badge {
+      padding: 5px 22px 7px;
+      filter: drop-shadow(0 5px 0 #142b69) drop-shadow(0 0 21px rgba(79, 206, 255, 0.48))
+              drop-shadow(0 14px 24px rgba(0, 8, 35, 0.58));
+    }
+
+    .logo-sky, .logo-buddy { font-size: clamp(38px, 9vw, 61px); }
+
+    .tagline {
+      margin-top: 6px;
+      padding: 6px 14px;
+      border-color: rgba(183, 237, 255, 0.76);
+      background: linear-gradient(100deg, rgba(18, 48, 111, 0.92), rgba(72, 56, 154, 0.88));
+      box-shadow: 0 5px 16px rgba(0, 12, 42, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .menu-profile {
+      width: min(100%, 390px);
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 12px;
+      border: 1px solid rgba(182, 233, 255, 0.56);
+      border-radius: 16px;
+      background: linear-gradient(110deg, rgba(16, 40, 95, 0.86), rgba(37, 55, 120, 0.76));
+      box-shadow: 0 7px 18px rgba(0, 10, 38, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+    }
+
+    .profile-medal {
+      width: 33px;
+      height: 33px;
+      flex: 0 0 33px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 235, 140, 0.76);
+      border-radius: 11px;
+      background: linear-gradient(145deg, #ffd86d, #ee8c46);
+      box-shadow: 0 3px 9px rgba(255, 171, 65, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      font-size: 18px;
+    }
+
+    .profile-main, .profile-score { display: flex; flex-direction: column; gap: 1px; }
+    .profile-main { min-width: 0; flex: 1; }
+    .profile-main small, .profile-score small { color: #a9c9ef; font-size: 8px; font-weight: 900; letter-spacing: 0.11em; }
+    .profile-main strong { overflow: hidden; color: #fff; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .profile-score { align-items: flex-end; padding-left: 10px; border-left: 1px solid rgba(184, 225, 255, 0.24); }
+    .profile-score strong { color: #ffe66b; font-size: 15px; font-variant-numeric: tabular-nums; }
+
+    .menu-spacer {
+      flex: 1 0 0;
+      min-height: clamp(12px, 4vh, 44px);
+    }
+
+    .menu-bottom {
+      width: min(100%, 470px);
+      max-width: 470px;
+      gap: 8px;
+      padding: 11px;
+      border: 1px solid rgba(193, 236, 255, 0.78);
+      border-radius: 22px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(95, 160, 255, 0.2), transparent 58%),
+        linear-gradient(155deg, rgba(24, 47, 107, 0.94), rgba(9, 19, 55, 0.97));
+      box-shadow: 0 7px 0 rgba(4, 13, 44, 0.44), 0 14px 34px rgba(0, 7, 30, 0.4),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .play-btn {
+      min-height: 52px;
+      border-radius: 16px;
+      letter-spacing: 0.015em;
+      box-shadow: 0 5px 0 #a94b00, 0 9px 20px rgba(255, 160, 0, 0.22),
+                  inset 0 2px 0 rgba(255, 255, 255, 0.86);
+    }
+
+    .loadout-line { max-width: 100%; font-size: 11px; }
+
+    .menu-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .nav-card-btn {
+      min-width: 0;
+      min-height: 52px;
+      padding: 6px 4px;
+      gap: 2px;
+      border-radius: 13px;
+      border-color: rgba(191, 230, 255, 0.64);
+      background: linear-gradient(150deg, rgba(73, 130, 221, 0.98), rgba(35, 66, 155, 0.98));
+      box-shadow: 0 3px 0 rgba(8, 25, 78, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.44);
+    }
+
+    .nav-card-btn.purple {
+      border-color: rgba(226, 193, 255, 0.72);
+      background: linear-gradient(150deg, rgba(156, 102, 223, 0.98), rgba(89, 54, 161, 0.98));
+      box-shadow: 0 3px 0 rgba(45, 23, 105, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    .nav-card-btn .ico { font-size: 18px; }
+    .nav-card-btn .lbl { overflow: hidden; max-width: 100%; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .hint-line { max-width: 360px; font-size: 9px; line-height: 1.45; opacity: 0.9; }
+
+    .ad-banner-slot {
+      flex: 0 0 50px;
+      width: min(100%, 340px);
+      margin-top: 0;
+      border-color: rgba(154, 207, 255, 0.42);
+      border-style: solid;
+      background: rgba(8, 20, 54, 0.72);
+      box-shadow: 0 4px 14px rgba(0, 8, 32, 0.28);
+    }
+
+    .play-controls {
+      bottom: max(12px, env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      right: auto;
+      width: min(100%, 430px);
+      transform: translateX(-50%);
+      flex-wrap: wrap;
+      gap: 9px;
+      padding: 0 12px;
+    }
+
+    .play-controls.active { display: flex; }
+    .play-controls .pulse-btn { min-height: 42px; flex: 1 0 100%; padding: 8px 15px; font-size: 12px; }
+    .play-controls .pulse-cd-bar { height: 3px; }
+
+    .modal-backdrop {
+      padding: max(10px, env(safe-area-inset-top, 0px)) 12px max(10px, env(safe-area-inset-bottom, 0px));
+      background: rgba(4, 9, 29, 0.8);
+      backdrop-filter: blur(12px) saturate(1.18);
+    }
+
+    .modal-card {
+      width: min(100%, 500px);
+      max-height: min(88dvh, 760px);
+      border: 1px solid rgba(185, 235, 255, 0.86);
+      border-radius: 24px;
+      background:
+        radial-gradient(ellipse at 50% -5%, rgba(105, 179, 255, 0.24), transparent 48%),
+        linear-gradient(160deg, #1b428f 0%, #102861 58%, #0b1a43 100%);
+      box-shadow: 0 0 32px rgba(69, 208, 255, 0.25), 0 23px 55px rgba(0, 4, 22, 0.68);
+    }
+
+    .modal-header {
+      flex: 0 0 auto;
+      padding: 13px 16px;
+      background: rgba(8, 20, 57, 0.64);
+    }
+
+    .modal-title { font-size: 18px; }
+    .modal-body { gap: 9px; padding: 12px; }
+
+    .modal-intro {
+      padding: 9px 11px;
+      border: 1px solid rgba(157, 219, 255, 0.34);
+      border-radius: 13px;
+      background: linear-gradient(110deg, rgba(60, 114, 190, 0.28), rgba(107, 86, 183, 0.18));
+      color: #dceeff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .item-card {
+      padding: 10px;
+      border-color: rgba(155, 216, 255, 0.48);
+      border-radius: 16px;
+      background: linear-gradient(120deg, rgba(9, 24, 63, 0.78), rgba(21, 40, 90, 0.72));
+      box-shadow: 0 4px 12px rgba(0, 7, 30, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .item-card.selected {
+      border-color: #ffe66b;
+      background: linear-gradient(120deg, rgba(48, 83, 150, 0.86), rgba(49, 58, 127, 0.8));
+    }
+
+    .swatch-badge { overflow: hidden; border-radius: 15px; }
+    .character-swatch { font-size: 26px; text-shadow: 0 2px 3px rgba(7, 19, 55, 0.6); }
+    .item-name { font-size: 13px; }
+    .item-desc { font-size: 10.5px; line-height: 1.4; }
+    .action-btn { min-height: 34px; padding: 7px 10px; border-radius: 10px; font-size: 11px; }
+    .sub-tab { min-height: 38px; border-radius: 12px; }
+    .status-box { max-height: 88dvh; overflow-y: auto; border-radius: 24px; }
+
+    @media (max-width: 380px) {
+      .overlay { padding-left: 9px; padding-right: 9px; }
+      .top-bar { padding-left: 7px; padding-right: 7px; }
+      .top-left-group, .top-right-group { gap: 3px; }
+      .hud-pill { padding: 4px 6px; font-size: 10.5px; }
+      .hud-icon-btn { width: 30px; height: 30px; }
+      .menu-bottom { gap: 7px; padding: 9px; }
+      .menu-grid { gap: 6px; }
+      .nav-card-btn { min-height: 49px; }
+      .nav-card-btn .ico { font-size: 16px; }
+      .nav-card-btn .lbl { font-size: 9px; }
+      .item-card { align-items: flex-start; }
+      .play-controls { gap: 7px; padding: 0 8px; }
+      .power-btn { min-height: 50px; border-radius: 12px; }
+    }
+
+    .power-label kbd {
+      padding: 0 3px;
+      border: 1px solid rgba(207, 240, 255, 0.35);
+      border-radius: 4px;
+      color: #d4f5ff;
+      font: inherit;
+      font-size: 8px;
+    }
+
+    @media (max-height: 700px) {
+      .overlay { padding-top: max(56px, calc(env(safe-area-inset-top, 0px) + 48px)); }
+      .menu-spacer { min-height: 8px; }
+      .menu-bottom { gap: 6px; padding: 8px; }
+      .play-btn { min-height: 44px; padding-top: 9px; padding-bottom: 9px; }
+      .nav-card-btn { min-height: 46px; }
+      .ad-banner-slot { height: 44px; flex-basis: 44px; }
+      .play-controls { gap: 5px; }
+      .power-btn { min-height: 44px; }
+      .play-controls .pulse-btn { min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .logo-badge { animation: none; }
+      .logo-star { animation: none; }
+      .nav-card-btn, .play-btn, .item-card { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -734,6 +1055,15 @@
 
     <!-- Wind Pulse Button -->
     <div class="play-controls" id="playControls">
+      <button class="power-btn" id="magnetBtn" title="Imán: atrae las monedas y gemas cercanas" aria-label="Activar imán">
+        <span class="power-icon">🧲</span><span class="power-label">Imán <kbd>1</kbd></span><span class="power-status" id="magnetStatus">Listo</span><span class="power-cd-bar" id="magnetCdBar"></span>
+      </button>
+      <button class="power-btn" id="shieldBtn" title="Escudo: protege de un choque" aria-label="Activar escudo">
+        <span class="power-icon">🛡️</span><span class="power-label">Escudo <kbd>2</kbd></span><span class="power-status" id="shieldStatus">Listo</span><span class="power-cd-bar" id="shieldCdBar"></span>
+      </button>
+      <button class="power-btn" id="turboBtn" title="Turbo: acelera durante unos segundos" aria-label="Activar turbo">
+        <span class="power-icon">⚡</span><span class="power-label">Turbo <kbd>3</kbd></span><span class="power-status" id="turboStatus">Listo</span><span class="power-cd-bar" id="turboCdBar"></span>
+      </button>
       <button class="pulse-btn" id="pulseBtn">
         <span>💨</span>
         <span id="pulseLabel">Pulso de Viento (Shift)</span>
@@ -752,6 +1082,12 @@
         <div class="tagline">¡Vuela, esquiva, colecciona y <span class="gold">compite!</span></div>
       </div>
 
+      <div class="menu-profile" aria-label="Compañero activo y récord personal">
+        <span class="profile-medal" aria-hidden="true">✨</span>
+        <span class="profile-main"><small>COMPAÑERO ACTIVO</small><strong id="menuBuddyName">Tigris</strong></span>
+        <span class="profile-score"><small>RÉCORD</small><strong id="profileBestScore">0</strong></span>
+      </div>
+
       <div class="menu-spacer"></div>
 
       <div class="menu-bottom">
@@ -767,19 +1103,23 @@
           </button>
           <button class="nav-card-btn purple" data-modal="chars">
             <span class="ico">🐉</span>
-            <span class="lbl">Personajes</span>
+            <span class="lbl">Colección</span>
           </button>
           <button class="nav-card-btn purple" data-modal="customize">
-            <span class="ico">🥽</span>
-            <span class="lbl">Personaliza</span>
+            <span class="ico">🛍️</span>
+            <span class="lbl">Tienda</span>
           </button>
           <button class="nav-card-btn" data-modal="challenges">
-            <span class="ico">🎁</span>
-            <span class="lbl">Retos Diarios</span>
+            <span class="ico">🧭</span>
+            <span class="lbl">Misiones</span>
           </button>
           <button class="nav-card-btn purple" data-modal="events">
             <span class="ico">👑</span>
             <span class="lbl">Eventos</span>
+          </button>
+          <button class="nav-card-btn" data-modal="rewards">
+            <span class="ico">🏅</span>
+            <span class="lbl">Recompensas</span>
           </button>
           <button class="nav-card-btn" data-modal="records">
             <span class="ico">🏆</span>
@@ -1019,6 +1359,22 @@
         sky: ['#245fa6', '#6eb8ed', '#e6f7ff'],
         pillarBase: '#9fd8f5', pillarDark: '#4d82a8', pillarLight: '#e3f7ff',
         rune: '#6ef7ff', moss: '#ffffff', mossDark: '#9bcce8', mote: 'rgba(255,255,255,0.85)'
+      },
+      {
+        id: 'forest', name: 'Bosque Mágico',
+        desc: 'Árboles gigantes, luciérnagas y ruinas cubiertas de musgo.',
+        icon: '🌳', imgId: null, unlockCost: 120, costType: 'coins', speed: 275, gap: 160,
+        sky: ['#174c63', '#2a956f', '#a6e6a2'],
+        pillarBase: '#557b4b', pillarDark: '#263d39', pillarLight: '#a7c97b',
+        rune: '#a8ff80', moss: '#41bd74', mossDark: '#17634d', mote: 'rgba(207,255,151,0.84)'
+      },
+      {
+        id: 'glacier', name: 'Glaciar Azul',
+        desc: 'Cavernas de hielo, nieve brillante y cristales azules.',
+        icon: '🧊', imgId: null, unlockCost: 25, costType: 'gems', speed: 286, gap: 154,
+        sky: ['#23669d', '#82c9ed', '#edffff'],
+        pillarBase: '#9fd8f5', pillarDark: '#3f79a6', pillarLight: '#e7ffff',
+        rune: '#71f7ff', moss: '#b8f5ff', mossDark: '#67b7df', mote: 'rgba(231,255,255,0.9)'
       }
     ];
 
@@ -1028,7 +1384,13 @@
       { id: 'lumina', name: 'Lumina', desc: 'Zorrita hada rosada con alas brillantes y ojos mágicos.', icon: '🦊', spriteId: 'imgLumina', aura: 'rgba(255,140,210,0.46)', cost: 0, costType: 'coins', body: '#ff70c6', belly: '#ffe3f5', accent: '#ff2e93', wing: '#ffd6f0' },
       { id: 'cyber', name: 'Cyber Panda', desc: 'Panda futurista con visor holográfico cian y jetpack.', icon: '🐼', spriteId: 'imgCyber', aura: 'rgba(72,240,255,0.46)', cost: 50, costType: 'coins', body: '#2c3d63', belly: '#d7e4ff', accent: '#1d2742', wing: '#5cebff' },
       { id: 'draco', name: 'Draco', desc: 'Dragón bebé carmesí con escamas brillantes y fuego.', icon: '🐲', spriteId: 'imgDraco', aura: 'rgba(255,120,55,0.48)', cost: 10, costType: 'gems', body: '#d62839', belly: '#ffe082', accent: '#ff7b00', wing: '#ffb703' },
-      { id: 'mystery', name: 'Estelar', desc: 'Gatito cósmico con constelaciones y aura de luna.', icon: '🌌', spriteId: 'imgEstelar', aura: 'rgba(175,115,255,0.52)', cost: 18, costType: 'gems', body: '#4b2d9f', belly: '#c6f8ff', accent: '#ff52d9', wing: '#ffe45e' }
+      { id: 'mystery', name: 'Estelar', desc: 'Gatito cósmico con constelaciones y aura de luna.', icon: '🌌', spriteId: 'imgEstelar', aura: 'rgba(175,115,255,0.52)', cost: 18, costType: 'gems', body: '#4b2d9f', belly: '#c6f8ff', accent: '#ff52d9', wing: '#ffe45e' },
+      { id: 'fenix', name: 'Fénix Dorado', desc: 'Ave legendaria de fuego solar y plumas resplandecientes.', icon: '🔥', kind: 'fenix', aura: 'rgba(255,160,47,0.58)', cost: 120, costType: 'coins', body: '#f47725', belly: '#ffe3a1', accent: '#b63c17', wing: '#ffd15c' },
+      { id: 'hielo', name: 'Hielo', desc: 'Dragón polar de alas cristalinas y aliento de escarcha.', icon: '❄️', kind: 'hielo', aura: 'rgba(106,221,255,0.58)', cost: 25, costType: 'gems', body: '#51bce8', belly: '#effcff', accent: '#2874bd', wing: '#b4f3ff' },
+      { id: 'arcoiris', name: 'Arcoíris', desc: 'Compañera alada de colores pastel y magia luminosa.', icon: '🌈', kind: 'arcoiris', aura: 'rgba(255,145,222,0.58)', cost: 30, costType: 'gems', body: '#ff91c8', belly: '#fff1f8', accent: '#a44ce4', wing: '#a4edff' },
+      { id: 'galaxia', name: 'Galaxia', desc: 'Gatita astral con constelaciones y brillo violeta.', icon: '🌌', kind: 'galaxia', aura: 'rgba(153,102,255,0.6)', cost: 150, costType: 'coins', body: '#7049ce', belly: '#e6dcff', accent: '#35266f', wing: '#c29aff' },
+      { id: 'leon', name: 'León Real', desc: 'Cachorro guardián con melena dorada y alas valientes.', icon: '🦁', kind: 'leon', aura: 'rgba(255,197,76,0.58)', cost: 60, costType: 'gems', body: '#ed9b33', belly: '#fff0c2', accent: '#a95223', wing: '#ffe28a' },
+      { id: 'aqua', name: 'Aqua', desc: 'Dragona de aguas celestes con aletas mágicas.', icon: '💧', kind: 'aqua', aura: 'rgba(49,222,255,0.56)', cost: 80, costType: 'gems', body: '#28aee0', belly: '#c9f8ff', accent: '#12649c', wing: '#76edff' }
     ];
 
     const ACCESSORIES = [
@@ -1045,6 +1407,12 @@
       { id: 'neon', name: 'Pulso Neón', desc: 'Cinta cibernética fucsia y cian.', icon: '💜', cost: 8, costType: 'gems', colors: ['#ff4be8', '#3df5ff', '#b37dff'] }
     ];
 
+    const POWER_CATALOG = [
+      { id: 'magnet', name: 'Imán', desc: 'Atrae monedas y gemas cercanas durante el vuelo.', icon: '🧲' },
+      { id: 'shield', name: 'Escudo', desc: 'Bloquea un choque y te da un instante para recuperarte.', icon: '🛡️' },
+      { id: 'turbo', name: 'Turbo', desc: 'Acelera el avance y aligera la caída por unos segundos.', icon: '⚡' }
+    ];
+
     const ACHIEVEMENTS = [
       { id: 'first', name: 'Primer Vuelo', desc: 'Pasa tu primer pilar rúnico.', icon: '🐣', target: 1, stat: 'bestScore', reward: 20, rType: 'coins' },
       { id: 'sky10', name: 'Piloto Celeste', desc: 'Llega a 10 puntos en una partida.', icon: '⭐', target: 10, stat: 'bestScore', reward: 35, rType: 'coins' },
@@ -1056,9 +1424,14 @@
     const defaultState = {
       stars: 4, coins: 26, gems: 5, bestScore: 0,
       totalCoinsEarned: 26, totalGemsEarned: 5, totalPulses: 0, totalRuns: 0,
+      totalCompletedRuns: 0, totalPowerUses: 0,
       selectedWorld: 'celestial', selectedChar: 'tigris', selectedAcc: 'goggles', selectedTrail: 'spark',
       unlockedWorlds: ['celestial'], unlockedChars: ['tigris', 'pio', 'lumina'], unlockedAcc: ['goggles', 'none'], unlockedTrails: ['spark'],
+      unlockedPowers: ['magnet', 'shield', 'turbo'],
       claimedChallenges: [], claimedAchievements: [], eventProgress: 0, eventClaimed: false,
+      claimedDailyMissions: [], claimedWeeklyMissions: [],
+      dailyMissionDate: '', weeklyMissionDate: '', dailyMissionStart: null, weeklyMissionStart: null,
+      dailyMissionBest: 0, weeklyMissionBest: 0,
       soundOn: true, musicOn: true, musicVolume: 1, easyMode: false
     };
 
@@ -1069,8 +1442,43 @@
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
 
     let state = loadState();
+    function getLocalDayKey(date = new Date()) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+    function getLocalWeekKey(date = new Date()) {
+      const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+      return getLocalDayKey(monday);
+    }
+    function captureMissionStart() {
+      return {
+        totalRuns: state.totalRuns, totalCompletedRuns: state.totalCompletedRuns || 0,
+        totalPulses: state.totalPulses,
+        totalCoinsEarned: state.totalCoinsEarned, totalPowerUses: state.totalPowerUses || 0,
+        bestScore: state.bestScore
+      };
+    }
+    function ensureMissionPeriods() {
+      const dayKey = getLocalDayKey();
+      const weekKey = getLocalWeekKey();
+      if (state.dailyMissionDate !== dayKey) {
+        state.dailyMissionDate = dayKey;
+        state.dailyMissionStart = captureMissionStart();
+        state.dailyMissionBest = 0;
+        state.claimedDailyMissions = [];
+      }
+      if (state.weeklyMissionDate !== weekKey) {
+        state.weeklyMissionDate = weekKey;
+        state.weeklyMissionStart = captureMissionStart();
+        state.weeklyMissionBest = 0;
+        state.claimedWeeklyMissions = [];
+      }
+    }
+    ensureMissionPeriods();
+    saveState();
     let customizeTab = 'acc';
     let recordsTab = 'lb';
+    let missionsTab = 'daily';
 
     // Audio (SFX + Soft Ambient Cloud Music)
     let audioCtx = null;
@@ -1228,6 +1636,14 @@
     let runScore = 0, runCoins = 0, runGems = 0;
     let spawnTimer = 0, pulseCooldown = 0, pulseWave = null, screenShake = 0;
     const PULSE_CD_MAX = 4.2;
+    const POWER_INFO = {
+      magnet: { cooldown: 10, duration: 5 },
+      shield: { cooldown: 18, duration: 7 },
+      turbo: { cooldown: 14, duration: 4 }
+    };
+    const powerTimers = { magnet: 0, shield: 0, turbo: 0 };
+    const powerCooldowns = { magnet: 0, shield: 0, turbo: 0 };
+    let shieldCharges = 0, shieldGrace = 0;
 
     const player = { x: 130, y: 260, vy: 0, r: 22, rot: 0, flapAnim: 0, squash: 1 };
     let pillars = [], collectibles = [], particles = [], motes = [];
@@ -1259,15 +1675,35 @@
     const liveScoreEl = document.getElementById('liveScore');
     const liveWorldLabel = document.getElementById('liveWorldLabel');
     const loadoutLine = document.getElementById('loadoutLine');
+    const menuBuddyName = document.getElementById('menuBuddyName');
+    const profileBestScore = document.getElementById('profileBestScore');
     const pulseBtn = document.getElementById('pulseBtn');
     const pulseLabel = document.getElementById('pulseLabel');
     const pulseCdBar = document.getElementById('pulseCdBar');
+    const powerButtons = {
+      magnet: document.getElementById('magnetBtn'),
+      shield: document.getElementById('shieldBtn'),
+      turbo: document.getElementById('turboBtn')
+    };
     const toastEl = document.getElementById('toast');
 
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg; toastEl.classList.add('show');
       clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2100);
+    }
+
+    function updatePowerButtons() {
+      for (const [power, button] of Object.entries(powerButtons)) {
+        const cooling = powerCooldowns[power];
+        const active = powerTimers[power] > 0;
+        const status = document.getElementById(`${power}Status`);
+        const cooldownBar = document.getElementById(`${power}CdBar`);
+        button.disabled = mode !== 'playing' || cooling > 0;
+        button.classList.toggle('active', active);
+        status.textContent = active ? 'Activo' : cooling > 0 ? `${cooling.toFixed(1)}s` : 'Listo';
+        cooldownBar.style.width = `${Math.min(100, (cooling / POWER_INFO[power].cooldown) * 100)}%`;
+      }
     }
 
     function updateHUD() {
@@ -1284,6 +1720,8 @@
       updateMusicVolume();
       loadoutLine.innerHTML = `${getWorld().name} · <span class="gold">${getChar().name}</span> · <span class="cyan">${getAcc().name}</span>`;
       liveWorldLabel.textContent = getWorld().name;
+      menuBuddyName.textContent = getChar().name;
+      profileBestScore.textContent = state.bestScore;
     }
 
     function setMode(next) {
@@ -1294,6 +1732,7 @@
       pauseBtn.style.display = (next === 'playing' || next === 'paused') ? 'flex' : 'none';
       document.getElementById('pauseBackdrop').classList.toggle('open', next === 'paused');
       document.getElementById('gameOverBackdrop').classList.toggle('open', next === 'gameover');
+      updatePowerButtons();
       updateMusicVolume();
       if (next === 'menu') SkyBuddyAdMob.showMenuBanner();
       else SkyBuddyAdMob.hideBanner();
@@ -1304,9 +1743,12 @@
       runScore = 0; runCoins = 0; runGems = 0;
       pillars = []; collectibles = []; particles = [];
       pulseWave = null; pulseCooldown = 0; spawnTimer = 0.55; screenShake = 0;
+      for (const power of Object.keys(POWER_INFO)) { powerTimers[power] = 0; powerCooldowns[power] = 0; }
+      shieldCharges = 0; shieldGrace = 0;
       player.x = Math.min(Math.max(W * 0.28, 80), 180);
       player.y = H * 0.43; player.vy = -120; player.rot = 0; player.flapAnim = 1; player.squash = 1;
       liveScoreEl.textContent = '0'; liveWorldLabel.textContent = getWorld().name;
+      ensureMissionPeriods();
       setMode('playing'); state.totalRuns += 1; saveState();
     }
 
@@ -1339,7 +1781,10 @@
           p.gap += 28; p.pulsed = 0.75;
         }
       }
-      for (const c of collectibles) if (!c.collected && Math.hypot(c.x - player.x, c.y - player.y) < 310) c.magnet = true;
+      for (const c of collectibles) if (!c.collected && Math.hypot(c.x - player.x, c.y - player.y) < 310) {
+        c.magnet = true;
+        c.pulseMagnet = true;
+      }
       for (let i = 0; i < 22; i++) {
         const a = (Math.PI * 2 * i) / 22;
         particles.push({
@@ -1350,6 +1795,60 @@
         });
       }
       showToast('💨 ¡Pulso de Viento!'); saveState();
+    }
+
+    function activatePower(power) {
+      if (mode !== 'playing' || !state.unlockedPowers.includes(power) || powerCooldowns[power] > 0) return;
+      const info = POWER_INFO[power];
+      powerTimers[power] = info.duration;
+      powerCooldowns[power] = info.cooldown;
+      state.totalPowerUses = (state.totalPowerUses || 0) + 1;
+
+      if (power === 'magnet') {
+        for (const c of collectibles) {
+          if (!c.collected && Math.hypot(c.x - player.x, c.y - player.y) < 440) {
+            c.magnet = true;
+            c.powerMagnet = true;
+          }
+        }
+        showToast('🧲 ¡Imán activado!');
+      } else if (power === 'shield') {
+        shieldCharges = 1;
+        showToast('🛡️ ¡Escudo listo!');
+      } else {
+        showToast('⚡ ¡Turbo activado!');
+      }
+
+      const color = power === 'magnet' ? '#7cf7ff' : power === 'shield' ? '#a5ffe0' : '#ffe45e';
+      for (let i = 0; i < 16; i++) {
+        const angle = (Math.PI * 2 * i) / 16;
+        particles.push({
+          x: player.x, y: player.y, vx: Math.cos(angle) * 130, vy: Math.sin(angle) * 130,
+          life: 0.42, maxLife: 0.42, r: 3.5, color
+        });
+      }
+      sfx.select();
+      saveState();
+      updatePowerButtons();
+    }
+
+    function handleGameCollision() {
+      if (shieldGrace > 0) {
+        if (player.y + player.r > H) { player.y = H - player.r; player.vy = -220; }
+        return;
+      }
+      if (shieldCharges > 0) {
+        shieldCharges = 0;
+        powerTimers.shield = 0;
+        shieldGrace = 0.85;
+        player.y = Math.max(player.r, Math.min(H - player.r, player.y));
+        player.vy = -280;
+        screenShake = 5;
+        sfx.select();
+        showToast('✨ ¡El escudo bloqueó el golpe!');
+        return;
+      }
+      finishRun();
     }
 
     function spawnPillar() {
@@ -1364,19 +1863,26 @@
       if (Math.random() < 0.76) {
         const count = Math.random() < 0.48 ? 3 : 1;
         for (let i = 0; i < count; i++) {
-          collectibles.push({
+          const collectible = {
             x: W + pw + 24 + pw * 0.5 + i * 38,
             y: gapY + Math.sin(i) * 14,
             type: 'coin', collected: false, bob: i * 0.7
-          });
+          };
+          if (powerTimers.magnet > 0) { collectible.magnet = true; collectible.powerMagnet = true; }
+          collectibles.push(collectible);
         }
       } else {
-        collectibles.push({ x: W + pw + 24 + pw * 0.5, y: gapY, type: 'gem', collected: false, bob: Math.random() * 6 });
+        const collectible = { x: W + pw + 24 + pw * 0.5, y: gapY, type: 'gem', collected: false, bob: Math.random() * 6 };
+        if (powerTimers.magnet > 0) { collectible.magnet = true; collectible.powerMagnet = true; }
+        collectibles.push(collectible);
       }
     }
 
     function finishRun() {
       screenShake = 13;
+      state.totalCompletedRuns = (state.totalCompletedRuns || 0) + 1;
+      state.dailyMissionBest = Math.max(state.dailyMissionBest || 0, runScore);
+      state.weeklyMissionBest = Math.max(state.weeklyMissionBest || 0, runScore);
       state.coins += runCoins; state.totalCoinsEarned += runCoins;
       state.gems += runGems; state.totalGemsEarned += runGems;
       state.eventProgress = Math.min(20, state.eventProgress + runScore);
@@ -1425,7 +1931,7 @@
           ctx.fillStyle = '#ffe45e'; ctx.beginPath(); ctx.arc(W * 0.78, H * 0.22, 48, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#12b8c9'; ctx.fillRect(0, H * 0.72, W, H * 0.28);
           ctx.fillStyle = '#f4d58d'; ctx.fillRect(0, H * 0.86, W, H * 0.14);
-        } else if (w.id === 'snow') {
+        } else if (w.id === 'snow' || w.id === 'glacier') {
           for (let i = 0; i < 5; i++) {
             const mx = i * (W * 0.25);
             ctx.fillStyle = i % 2 === 0 ? '#4d82b8' : '#3a6ba1';
@@ -1433,7 +1939,45 @@
             ctx.fillStyle = '#f2fbff';
             ctx.beginPath(); ctx.moveTo(mx + 60, H * (0.36 + (i % 2) * 0.1)); ctx.lineTo(mx + 12, H * 0.5); ctx.lineTo(mx + 108, H * 0.5); ctx.closePath(); ctx.fill();
           }
+        } else if (w.id === 'forest') {
+          for (let i = 0; i < 8; i++) {
+            const tx = ((i * 0.2 * W - worldScroll * 0.08) % (W + 100) + W + 100) % (W + 100) - 50;
+            const treeHeight = H * (0.22 + (i % 3) * 0.055);
+            ctx.fillStyle = i % 2 ? 'rgba(20,84,77,0.78)' : 'rgba(35,119,83,0.76)';
+            ctx.beginPath();
+            ctx.moveTo(tx - 33, H * 0.72); ctx.lineTo(tx, H * 0.72 - treeHeight);
+            ctx.lineTo(tx + 36, H * 0.72); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = 'rgba(181,255,132,0.28)';
+            ctx.beginPath(); ctx.arc(tx - 8, H * 0.72 - treeHeight * 0.56, 4, 0, Math.PI * 2); ctx.fill();
+          }
         }
+      }
+
+      // Slow floating islands give each existing sky a little more depth without changing its art.
+      const islandSpan = W + 180;
+      for (let i = 0; i < 3; i++) {
+        const rawX = (i * Math.max(170, W * 0.48) - worldScroll * 0.12 + time * 4) % islandSpan;
+        const islandX = ((rawX + islandSpan) % islandSpan) - 90;
+        const islandY = H * (0.68 + (i % 3) * 0.055);
+        const islandW = 42 + (i % 2) * 17;
+        ctx.save();
+        ctx.globalAlpha = 0.22;
+        ctx.translate(islandX, islandY);
+        ctx.shadowColor = w.rune;
+        ctx.shadowBlur = 14;
+        const rockGrad = ctx.createLinearGradient(0, -5, 0, 34);
+        rockGrad.addColorStop(0, w.pillarLight);
+        rockGrad.addColorStop(1, w.pillarDark);
+        ctx.fillStyle = rockGrad;
+        ctx.beginPath();
+        ctx.moveTo(-islandW, 0); ctx.lineTo(-islandW * 0.72, -12);
+        ctx.lineTo(islandW * 0.7, -12); ctx.lineTo(islandW, 0);
+        ctx.lineTo(islandW * 0.36, 28); ctx.lineTo(-islandW * 0.42, 23);
+        ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = w.moss;
+        ctx.beginPath(); ctx.ellipse(0, -9, islandW * 0.78, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
       }
 
       // Floating atmospheric light motes
@@ -1561,6 +2105,57 @@
       ctx.restore();
     }
 
+    function drawMagicSparkles() {
+      const count = mode === 'menu' ? 6 : 3;
+      for (let i = 0; i < count; i++) {
+        const angle = time * (0.55 + (i % 2) * 0.2) + (Math.PI * 2 * i) / count;
+        const radius = (mode === 'menu' ? 62 : 31) + Math.sin(time * 2 + i) * 4;
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius * 0.72;
+        const size = 2.5 + (i % 3);
+        ctx.save();
+        ctx.globalAlpha = 0.45 + 0.45 * Math.abs(Math.sin(time * 2.5 + i));
+        ctx.fillStyle = i % 2 ? '#fff7c2' : '#aef7ff';
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 9;
+        ctx.beginPath();
+        ctx.moveTo(x, y - size); ctx.lineTo(x + size * 0.55, y);
+        ctx.lineTo(x, y + size); ctx.lineTo(x - size * 0.55, y);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawFeatheredWing(side, phase, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(-8, 1);
+      ctx.scale(side, 1);
+      ctx.rotate(Math.sin(time * 15 + phase) * 0.34 - 0.2);
+      const wingGrad = ctx.createLinearGradient(-34, -18, 2, 14);
+      wingGrad.addColorStop(0, '#ffffff');
+      wingGrad.addColorStop(0.42, getChar().wing);
+      wingGrad.addColorStop(1, getChar().accent);
+      ctx.fillStyle = wingGrad;
+      ctx.strokeStyle = 'rgba(31, 52, 100, 0.58)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(2, 0);
+      ctx.bezierCurveTo(-6, -16, -21, -22, -34, -18);
+      ctx.bezierCurveTo(-31, -8, -27, 3, -17, 10);
+      ctx.bezierCurveTo(-8, 14, -2, 9, 2, 0);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      for (let i = 0; i < 3; i++) {
+        ctx.save();
+        ctx.translate(-9 - i * 6, -6 + i * 4);
+        ctx.rotate(-0.46 + i * 0.11);
+        ctx.fillStyle = i === 0 ? '#fff' : getChar().wing;
+        ctx.beginPath(); ctx.ellipse(-5, 0, 8, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
     function drawPlayer() {
       const ch = getChar();
       const sprite = ch.spriteId ? document.getElementById(ch.spriteId) : null;
@@ -1578,6 +2173,27 @@
       ctx.fillStyle = ag;
       ctx.beginPath(); ctx.arc(0, 0, auraR, 0, Math.PI * 2); ctx.fill();
 
+      if (shieldCharges > 0 || shieldGrace > 0) {
+        ctx.save();
+        ctx.globalAlpha = shieldGrace > 0 ? 0.55 + Math.abs(Math.sin(time * 24)) * 0.35 : 0.9;
+        ctx.strokeStyle = '#a8fff2';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = '#79fff0';
+        ctx.shadowBlur = 20;
+        ctx.beginPath(); ctx.arc(0, 0, mode === 'menu' ? 67 : 37, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      if (powerTimers.turbo > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.72;
+        ctx.fillStyle = '#ffe45e';
+        ctx.shadowColor = '#ff9c39';
+        ctx.shadowBlur = 16;
+        ctx.beginPath(); ctx.moveTo(-18, -8); ctx.lineTo(-47, 0); ctx.lineTo(-18, 8); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      drawMagicSparkles();
+
       // Render ultra-detailed 3D transparent Chispa sprite when selected!
       if (sprite && sprite.complete && sprite.naturalWidth > 0) {
         const size = mode === 'menu' ? Math.min(200, Math.max(150, H * 0.25)) : 82;
@@ -1594,16 +2210,103 @@
       ctx.scale(scale, scale);
       const wingFlap = Math.sin(time * 16) * (player.flapAnim > 0 ? 0.65 : 0.25);
 
-      ctx.fillStyle = ch.accent; ctx.strokeStyle = '#132145'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(-16, 2); ctx.lineTo(-32, -8); ctx.lineTo(-26, 4); ctx.lineTo(-31, 13); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = ch.body; ctx.beginPath(); ctx.ellipse(0, 0, 22, 18.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = ch.belly; ctx.beginPath(); ctx.ellipse(7, 4, 13.5, 11.5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.save(); ctx.translate(-5, 3); ctx.rotate(wingFlap);
-      ctx.fillStyle = ch.wing; ctx.beginPath(); ctx.ellipse(-6, 0, 12, 7, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.restore();
-      ctx.fillStyle = '#1e1036'; ctx.beginPath(); ctx.ellipse(10, -3, 7.2, 8.2, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#a04dff'; ctx.beginPath(); ctx.arc(10.5, -1, 4.6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(12.2, -5.8, 2.8, 0, Math.PI * 2); ctx.fill();
+      drawFeatheredWing(-1, 0, 0.7);
+      drawFeatheredWing(1, 1);
+
+      if (ch.kind === 'leon') {
+        ctx.fillStyle = ch.accent;
+        for (let i = 0; i < 9; i++) {
+          const angle = (Math.PI * 2 * i) / 9;
+          ctx.beginPath(); ctx.arc(Math.cos(angle) * 17, Math.sin(angle) * 15, 8, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      if (ch.kind === 'aqua' || ch.kind === 'hielo') {
+        ctx.fillStyle = ch.wing;
+        ctx.strokeStyle = ch.accent;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(-3, -13); ctx.lineTo(-13, -30); ctx.lineTo(3, -20); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-17, 2); ctx.lineTo(-33, -5); ctx.lineTo(-28, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (ch.kind === 'fenix' || ch.kind === 'arcoiris' || ch.kind === 'galaxia') {
+        ctx.fillStyle = ch.wing;
+        ctx.strokeStyle = ch.accent;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(-9, -13); ctx.lineTo(-15, -28); ctx.lineTo(-2, -19); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(5, -15); ctx.lineTo(13, -27); ctx.lineTo(16, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+
+      const bodyGrad = ctx.createRadialGradient(-8, -10, 2, 2, 3, 31);
+      bodyGrad.addColorStop(0, '#ffffff');
+      bodyGrad.addColorStop(0.2, ch.wing);
+      bodyGrad.addColorStop(0.62, ch.body);
+      bodyGrad.addColorStop(1, ch.accent);
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = 'rgba(28, 38, 80, 0.78)';
+      ctx.lineWidth = 2;
+      ctx.shadowColor = ch.aura;
+      ctx.shadowBlur = 9;
+      ctx.beginPath(); ctx.ellipse(0, 0, 22, 18.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      const bellyGrad = ctx.createRadialGradient(3, -1, 1, 7, 5, 19);
+      bellyGrad.addColorStop(0, '#ffffff');
+      bellyGrad.addColorStop(0.4, ch.belly);
+      bellyGrad.addColorStop(1, ch.wing);
+      ctx.fillStyle = bellyGrad;
+      ctx.beginPath(); ctx.ellipse(7, 5, 13, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.62)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(-6, -11, 7, 3, -0.4, 0, Math.PI * 2); ctx.stroke();
+
+      if (ch.kind === 'arcoiris') {
+        const rainbow = ['#ff6ba5', '#ffc95a', '#77e69a', '#69d7ff', '#ad86ff'];
+        rainbow.forEach((color, i) => {
+          ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(-2, -14, 11 + i * 1.1, Math.PI * 1.14, Math.PI * 1.78); ctx.stroke();
+        });
+      }
+
+      ctx.fillStyle = 'rgba(255, 116, 150, 0.62)';
+      ctx.beginPath(); ctx.ellipse(3, 4, 3.2, 2.1, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(19, 3, 2.6, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+
+      for (const eye of [{ x: 7, y: -6, r: 6.2 }, { x: 17, y: -5, r: 5.2 }]) {
+        const eyeGrad = ctx.createRadialGradient(eye.x - 1.4, eye.y - 2, 0.5, eye.x, eye.y, eye.r + 1);
+        eyeGrad.addColorStop(0, '#fff');
+        eyeGrad.addColorStop(0.72, '#f4faff');
+        eyeGrad.addColorStop(1, '#b9d8ed');
+        ctx.fillStyle = eyeGrad;
+        ctx.strokeStyle = 'rgba(30, 48, 87, 0.78)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.ellipse(eye.x, eye.y, eye.r * 0.78, eye.r, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = ch.kind === 'galaxia' ? '#37196f' : '#253b67';
+        ctx.beginPath(); ctx.ellipse(eye.x + 1.1, eye.y + 0.6, eye.r * 0.36, eye.r * 0.57, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(eye.x + 0.3, eye.y - 2.1, eye.r * 0.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.strokeStyle = 'rgba(61, 42, 69, 0.72)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(16, 5, 3, 0.2, 1.5); ctx.stroke();
+
+      const accessory = getAcc();
+      if (accessory.id === 'goggles') {
+        ctx.strokeStyle = '#74f2ff'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.ellipse(7, -6, 6, 6.7, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(17, -5, 5.1, 5.7, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(12.5, -6); ctx.lineTo(12.8, -6); ctx.stroke();
+      } else if (accessory.id === 'cap') {
+        ctx.fillStyle = '#854cf2';
+        ctx.beginPath(); ctx.ellipse(8, -15, 13, 5, -0.15, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.fillRect(8, -16, 13, 4);
+      } else if (accessory.id === 'headphones') {
+        ctx.strokeStyle = '#ff9b4b'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(2, -4, 15, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+        ctx.fillStyle = '#a44dff';
+        ctx.beginPath(); ctx.roundRect(-14, -8, 5, 11, 2); ctx.fill();
+      }
+
+      drawFeatheredWing(1, wingFlap, 0.92);
       ctx.restore();
     }
 
@@ -1626,7 +2329,23 @@
           });
         }
       } else if (mode === 'playing') {
-        const speed = w.speed * (state.easyMode ? 0.86 : 1);
+        shieldGrace = Math.max(0, shieldGrace - dt);
+        for (const power of Object.keys(POWER_INFO)) {
+          powerCooldowns[power] = Math.max(0, powerCooldowns[power] - dt);
+          const wasActive = powerTimers[power] > 0;
+          powerTimers[power] = Math.max(0, powerTimers[power] - dt);
+          if (wasActive && powerTimers[power] === 0 && power === 'magnet') {
+            for (const c of collectibles) {
+              if (c.powerMagnet && !c.collected) {
+                c.magnet = Boolean(c.pulseMagnet);
+                c.powerMagnet = false;
+              }
+            }
+          }
+          if (wasActive && powerTimers[power] === 0 && power === 'shield') shieldCharges = 0;
+        }
+        updatePowerButtons();
+        const speed = w.speed * (state.easyMode ? 0.86 : 1) * (powerTimers.turbo > 0 ? 1.22 : 1);
         worldScroll += speed * dt;
         if (pulseCooldown > 0) pulseCooldown = Math.max(0, pulseCooldown - dt);
         if (player.flapAnim > 0) player.flapAnim = Math.max(0, player.flapAnim - dt * 3);
@@ -1641,7 +2360,7 @@
           pulseCdBar.style.width = '100%';
         }
 
-        player.vy += (state.easyMode ? 760 : 920) * dt;
+        player.vy += (state.easyMode ? 760 : 920) * (powerTimers.turbo > 0 ? 0.9 : 1) * dt;
         player.y += player.vy * dt;
         player.rot = Math.max(-0.5, Math.min(0.8, player.vy / 460));
 
@@ -1656,7 +2375,10 @@
         }
 
         if (player.y - player.r < 0) { player.y = player.r; player.vy = 0; }
-        if (player.y + player.r > H) { finishRun(); return; }
+        if (player.y + player.r > H) {
+          handleGameCollision();
+          if (mode === 'gameover') return;
+        }
 
         spawnTimer -= dt;
         if (spawnTimer <= 0) { spawnPillar(); spawnTimer = Math.max(1.22, 345 / speed); }
@@ -1667,7 +2389,10 @@
           if (!p.passed && p.x + p.w < player.x) { p.passed = true; runScore += 1; liveScoreEl.textContent = runScore; sfx.score(); }
           const hr = player.r * 0.7;
           const withinX = player.x + hr > p.x && player.x - hr < p.x + p.w;
-          if (withinX && (player.y - hr < p.gapY - p.gap * 0.5 || player.y + hr > p.gapY + p.gap * 0.5)) { finishRun(); return; }
+          if (withinX && (player.y - hr < p.gapY - p.gap * 0.5 || player.y + hr > p.gapY + p.gap * 0.5)) {
+            handleGameCollision();
+            if (mode === 'gameover') return;
+          }
           if (p.x + p.w < -45) pillars.splice(i, 1);
         }
 
@@ -1741,6 +2466,21 @@
 
     function openModal(kind) {
       ensureAudio(); sfx.click(); modalBody.innerHTML = '';
+      const intros = {
+        worlds: 'Elige el cielo que acompañará tu vuelo. Tus mundos desbloqueados se conservan en este dispositivo.',
+        chars: 'Conoce a tus compañeros alados. Los seis nuevos guardianes se suman a todos tus personajes originales.',
+        customize: 'Viste a tu compañero y descubre los poderes disponibles durante la partida.',
+        challenges: 'Completa misiones que se renuevan cada día y cada semana para ganar monedas y gemas.',
+        events: 'Suma puntos entre partidas y reclama el premio del torneo.',
+        rewards: 'Reclama las recompensas de tus logros; tu progreso y tus récords siguen guardados.',
+        records: 'Consulta tu mejor vuelo y tus logros personales.'
+      };
+      if (intros[kind]) {
+        const intro = document.createElement('div');
+        intro.className = 'modal-intro';
+        intro.textContent = intros[kind];
+        modalBody.appendChild(intro);
+      }
 
       if (kind === 'worlds') {
         modalTitle.innerHTML = '🌋 Mundos Épicos';
@@ -1771,12 +2511,12 @@
           const unlocked = state.unlockedChars.includes(c.id);
           const selected = state.selectedChar === c.id;
           const spr = c.spriteId ? document.getElementById(c.spriteId) : null;
-          const bgStyle = spr && spr.src ? `background-image:url('${spr.src}');background-size:contain;background-repeat:no-repeat;background-color:${c.body};` : `background:${c.body};`;
+          const bgStyle = spr && spr.src ? `background-image:url('${spr.src}');background-size:contain;background-repeat:no-repeat;background-color:${c.body};` : `background:radial-gradient(circle at 32% 25%,${c.wing} 0%,${c.body} 54%,${c.accent} 100%);`;
           const card = document.createElement('div');
           card.className = 'item-card' + (selected ? ' selected' : '');
           card.innerHTML = `
             <div class="item-left">
-              <div class="swatch-badge" style="${bgStyle}">${spr ? '' : (unlocked ? c.icon : '❓')}</div>
+              <div class="swatch-badge character-swatch" style="${bgStyle}">${spr ? '' : c.icon}</div>
               <div class="item-info"><div class="item-name">${c.name}</div><div class="item-desc">${c.desc}</div></div>
             </div>
             <button class="action-btn ${selected ? 'active-tag' : ''}">${selected ? 'Activo' : unlocked ? 'Elegir' : `${c.cost} ${c.costType === 'coins' ? '🪙' : '💎'}`}</button>
@@ -1789,25 +2529,27 @@
           modalBody.appendChild(card);
         });
       } else if (kind === 'customize') {
-        modalTitle.innerHTML = '🥽 Personaliza';
+        modalTitle.innerHTML = '🛍️ Tienda';
         const tabs = document.createElement('div'); tabs.className = 'sub-tabs';
-        tabs.innerHTML = `<button class="sub-tab ${customizeTab === 'acc' ? 'active' : ''}" data-t="acc">Accesorios</button><button class="sub-tab ${customizeTab === 'trail' ? 'active' : ''}" data-t="trail">Estelas</button>`;
+        tabs.innerHTML = `<button class="sub-tab ${customizeTab === 'acc' ? 'active' : ''}" data-t="acc">Accesorios</button><button class="sub-tab ${customizeTab === 'trail' ? 'active' : ''}" data-t="trail">Estelas</button><button class="sub-tab ${customizeTab === 'power' ? 'active' : ''}" data-t="power">Poderes</button>`;
         tabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { customizeTab = b.dataset.t; openModal('customize'); }));
         modalBody.appendChild(tabs);
-        const isAcc = customizeTab === 'acc', list = isAcc ? ACCESSORIES : TRAILS;
+        const isAcc = customizeTab === 'acc', isPower = customizeTab === 'power';
+        const list = isAcc ? ACCESSORIES : isPower ? POWER_CATALOG : TRAILS;
         list.forEach(item => {
-          const unlocked = isAcc ? state.unlockedAcc.includes(item.id) : state.unlockedTrails.includes(item.id);
-          const selected = isAcc ? state.selectedAcc === item.id : state.selectedTrail === item.id;
+          const unlocked = isPower ? state.unlockedPowers.includes(item.id) : isAcc ? state.unlockedAcc.includes(item.id) : state.unlockedTrails.includes(item.id);
+          const selected = isPower ? false : isAcc ? state.selectedAcc === item.id : state.selectedTrail === item.id;
           const card = document.createElement('div'); card.className = 'item-card' + (selected ? ' selected' : '');
           card.innerHTML = `
             <div class="item-left">
               <div class="swatch-badge" style="background:rgba(124,210,255,0.2);">${item.icon}</div>
               <div class="item-info"><div class="item-name">${item.name}</div><div class="item-desc">${item.desc}</div></div>
             </div>
-            <button class="action-btn ${selected ? 'active-tag' : ''}">${selected ? 'Activo' : unlocked ? 'Usar' : `${item.cost} ${item.costType === 'coins' ? '🪙' : '💎'}`}</button>
+            <button class="action-btn ${selected ? 'active-tag' : ''}">${selected ? 'Activo' : isPower ? 'Disponible' : unlocked ? 'Usar' : `${item.cost} ${item.costType === 'coins' ? '🪙' : '💎'}`}</button>
           `;
           card.querySelector('button').addEventListener('click', () => {
-            if (unlocked) { if (isAcc) state.selectedAcc = item.id; else state.selectedTrail = item.id; sfx.click(); }
+            if (isPower) { sfx.click(); showToast(`${item.name}: disponible durante el vuelo`); }
+            else if (unlocked) { if (isAcc) state.selectedAcc = item.id; else state.selectedTrail = item.id; sfx.click(); }
             else if (spend(item.cost, item.costType)) {
               if (isAcc) { state.unlockedAcc.push(item.id); state.selectedAcc = item.id; } else { state.unlockedTrails.push(item.id); state.selectedTrail = item.id; }
               sfx.gem(); showToast(`Equipado: ${item.name}`);
@@ -1817,17 +2559,33 @@
           modalBody.appendChild(card);
         });
       } else if (kind === 'challenges') {
-        modalTitle.innerHTML = '🎁 Retos Diarios';
-        [
-          { id: 'd_runs', name: 'Calentamiento', desc: 'Juega 3 partidas.', prog: state.totalRuns, target: 3, reward: 25, rType: 'coins' },
-          { id: 'd_pulse', name: 'Ráfaga de Poder', desc: 'Usa Pulso de Viento 3 veces.', prog: state.totalPulses, target: 3, reward: 4, rType: 'gems' },
-          { id: 'd_score', name: 'Vuelo Alto', desc: 'Alcanza 8 puntos en una partida.', prog: state.bestScore, target: 8, reward: 45, rType: 'coins' }
-        ].forEach(d => {
-          const claimed = state.claimedChallenges.includes(d.id), done = d.prog >= d.target, pct = Math.min(100, (d.prog / d.target) * 100);
+        ensureMissionPeriods();
+        saveState();
+        modalTitle.innerHTML = '🧭 Misiones';
+        const tabs = document.createElement('div'); tabs.className = 'sub-tabs';
+        tabs.innerHTML = `<button class="sub-tab ${missionsTab === 'daily' ? 'active' : ''}" data-t="daily">Diarias</button><button class="sub-tab ${missionsTab === 'weekly' ? 'active' : ''}" data-t="weekly">Semanales</button>`;
+        tabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { missionsTab = b.dataset.t; openModal('challenges'); }));
+        modalBody.appendChild(tabs);
+        const dailyStart = state.dailyMissionStart || captureMissionStart();
+        const weeklyStart = state.weeklyMissionStart || captureMissionStart();
+        const missions = missionsTab === 'daily'
+          ? [
+            { id: 'daily_runs', name: 'Alas en marcha', desc: 'Completa 3 vuelos hoy.', prog: state.totalCompletedRuns - dailyStart.totalCompletedRuns, target: 3, reward: 100, rType: 'coins' },
+            { id: 'daily_coins', name: 'Cazatesoros', desc: 'Consigue 10 monedas hoy.', prog: state.totalCoinsEarned - dailyStart.totalCoinsEarned, target: 10, reward: 5, rType: 'gems' },
+            { id: 'daily_powers', name: 'Poder mágico', desc: 'Usa tus poderes 3 veces hoy.', prog: (state.totalPowerUses || 0) - (dailyStart.totalPowerUses || 0), target: 3, reward: 35, rType: 'coins' }
+          ]
+          : [
+            { id: 'weekly_runs', name: 'Explorador del cielo', desc: 'Completa 10 vuelos esta semana.', prog: state.totalCompletedRuns - weeklyStart.totalCompletedRuns, target: 10, reward: 250, rType: 'coins' },
+            { id: 'weekly_coins', name: 'Tesoro de las nubes', desc: 'Consigue 50 monedas esta semana.', prog: state.totalCoinsEarned - weeklyStart.totalCoinsEarned, target: 50, reward: 12, rType: 'gems' },
+            { id: 'weekly_powers', name: 'Maestro de poderes', desc: 'Usa tus poderes 15 veces esta semana.', prog: (state.totalPowerUses || 0) - (weeklyStart.totalPowerUses || 0), target: 15, reward: 150, rType: 'coins' }
+          ];
+        const claimedMissions = missionsTab === 'daily' ? state.claimedDailyMissions : state.claimedWeeklyMissions;
+        missions.forEach(d => {
+          const claimed = claimedMissions.includes(d.id), done = d.prog >= d.target, pct = Math.min(100, (d.prog / d.target) * 100);
           const card = document.createElement('div'); card.className = 'item-card';
           card.innerHTML = `<div class="item-info" style="flex:1;"><div class="item-name">${d.name}</div><div class="item-desc">${d.desc} (${Math.min(d.prog, d.target)}/${d.target})</div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%;"></div></div></div><button class="action-btn ${claimed ? 'secondary' : ''}" ${(!done || claimed) ? 'disabled' : ''}>${claimed ? 'Listo' : `+${d.reward} ${d.rType === 'coins' ? '🪙' : '💎'}`}</button>`;
           card.querySelector('button').addEventListener('click', () => {
-            if (!done || claimed) return; state.claimedChallenges.push(d.id);
+            if (!done || claimed) return; claimedMissions.push(d.id);
             if (d.rType === 'coins') { state.coins += d.reward; state.totalCoinsEarned += d.reward; } else { state.gems += d.reward; state.totalGemsEarned += d.reward; }
             sfx.win(); showToast('¡Recompensa reclamada!'); saveState(); updateHUD(); openModal('challenges');
           });
@@ -1843,13 +2601,16 @@
           sfx.win(); showToast('👑 ¡Premio real: +10 Cristales y +2 Estrellas!'); saveState(); updateHUD(); openModal('events');
         });
         modalBody.appendChild(card);
-      } else if (kind === 'records') {
-        modalTitle.innerHTML = '🏆 Récords y Logros';
-        const tabs = document.createElement('div'); tabs.className = 'sub-tabs';
-        tabs.innerHTML = `<button class="sub-tab ${recordsTab === 'lb' ? 'active' : ''}" data-t="lb">Tabla Mundial</button><button class="sub-tab ${recordsTab === 'ach' ? 'active' : ''}" data-t="ach">Logros</button>`;
-        tabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { recordsTab = b.dataset.t; openModal('records'); }));
-        modalBody.appendChild(tabs);
-        if (recordsTab === 'lb') {
+      } else if (kind === 'records' || kind === 'rewards') {
+        const rewardHub = kind === 'rewards';
+        modalTitle.innerHTML = rewardHub ? '🏅 Recompensas' : '🏆 Récords y Logros';
+        if (!rewardHub) {
+          const tabs = document.createElement('div'); tabs.className = 'sub-tabs';
+          tabs.innerHTML = `<button class="sub-tab ${recordsTab === 'lb' ? 'active' : ''}" data-t="lb">Tabla Mundial</button><button class="sub-tab ${recordsTab === 'ach' ? 'active' : ''}" data-t="ach">Logros</button>`;
+          tabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { recordsTab = b.dataset.t; openModal('records'); }));
+          modalBody.appendChild(tabs);
+        }
+        if (!rewardHub && recordsTab === 'lb') {
           [{ name: 'AeroMax_SV', score: 48 }, { name: 'LunaSky', score: 37 }, { name: 'DracoPro', score: 29 }, { name: 'Estela23', score: 23 }, { name: 'Tú (' + getChar().name + ')', score: state.bestScore, me: true }]
             .sort((a, b) => b.score - a.score).forEach((r, i) => {
               const el = document.createElement('div'); el.className = 'lb-row' + (r.me ? ' me' : '');
@@ -1864,7 +2625,7 @@
             card.querySelector('button').addEventListener('click', () => {
               if (!done || claimed) return; state.claimedAchievements.push(a.id);
               if (a.rType === 'coins') { state.coins += a.reward; state.totalCoinsEarned += a.reward; } else { state.gems += a.reward; state.totalGemsEarned += a.reward; }
-              sfx.win(); showToast(`🏆 ¡Logro: ${a.name}!`); saveState(); updateHUD(); openModal('records');
+              sfx.win(); showToast(`🏆 ¡Logro: ${a.name}!`); saveState(); updateHUD(); openModal(rewardHub ? 'rewards' : 'records');
             });
             modalBody.appendChild(card);
           });
@@ -1933,6 +2694,7 @@
     });
     document.querySelectorAll('.nav-card-btn').forEach(btn => btn.addEventListener('click', () => openModal(btn.dataset.modal)));
     pulseBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerWindPulse(); });
+    Object.entries(powerButtons).forEach(([power, button]) => button.addEventListener('click', () => activatePower(power)));
     canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (mode === 'playing') flap(); });
 
     window.addEventListener('keydown', (e) => {
@@ -1941,6 +2703,12 @@
         else if (mode === 'gameover' && e.code === 'Space') { e.preventDefault(); startRun(); }
       } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyX') {
         if (mode === 'playing') triggerWindPulse();
+      } else if (e.code === 'Digit1' || e.code === 'Numpad1') {
+        if (mode === 'playing') { e.preventDefault(); activatePower('magnet'); }
+      } else if (e.code === 'Digit2' || e.code === 'Numpad2') {
+        if (mode === 'playing') { e.preventDefault(); activatePower('shield'); }
+      } else if (e.code === 'Digit3' || e.code === 'Numpad3') {
+        if (mode === 'playing') { e.preventDefault(); activatePower('turbo'); }
       } else if (e.code === 'Escape') {
         if (modalBackdrop.classList.contains('open')) closeModal();
         else if (mode === 'playing') setMode('paused');
