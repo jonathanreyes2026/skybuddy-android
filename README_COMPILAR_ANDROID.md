@@ -1,31 +1,44 @@
-# Guía rápida: SKYBUDDY con Capacitor + Google AdMob
+# SKYBUDDY para Android con Capacitor y Google AdMob
 
-Este proyecto incluye el juego **SKYBUDDY** intacto (`www/index.html`) junto con la integración lista para Android de **@capacitor-community/admob** usando los **IDs oficiales de prueba de Google**.
+Este repositorio contiene el juego en `www/index.html` y la integración Android con `@capacitor-community/admob`. Ya están configurados los IDs reales de AdMob de SKYBUDDY. El banner solo aparece en el menú principal; no hay anuncios durante el vuelo. El intersticial conserva la frecuencia y espera anti-spam existentes, y el recompensado duplica las monedas de la partida.
 
-## 1. Compilar e instalar desde tu celular Android (sin PC)
+## Probar la app
 
-1. Crea un repositorio nuevo en **GitHub** (desde el navegador de tu celular).
-2. Sube los archivos de este ZIP (incluyendo `.github/workflows/build-android.yml`, `www/`, `src/`, `package.json` y `capacitor.config.json`).
-3. Ve a la pestaña **Actions** en GitHub → selecciona **Build SKYBUDDY Android APK** → pulsa **Run workflow**.
-4. Cuando termine (marca verde), baja hasta **Artifacts** y descarga **`SKYBUDDY-debug-apk`**.
-5. Descomprime e instala **`app-debug.apk`** en tu celular (activa *Instalar apps desconocidas* para tu navegador o gestor de archivos si Android lo pide).
+1. Ejecuta **Build SKYBUDDY Android APK and AAB** en GitHub Actions (o abre un pull request hacia `main`).
+2. Descarga `SKYBUDDY-debug-apk` para instalar y probar `app-debug.apk`.
+3. Descarga `SKYBUDDY-release-aab` para obtener `app-release.aab`. Sin credenciales de firma el AAB se compila, pero no se puede subir a Google Play.
 
-## 2. Identificadores de prueba incluidos
+## IDs de AdMob configurados
 
-- **App ID:** `ca-app-pub-3940256099942544~3347511713`
-- **Banner (solo menú principal):** `ca-app-pub-3940256099942544/6300978111`
-- **Intersticial (cada 3 partidas, pausa de 45s):** `ca-app-pub-3940256099942544/1033173712`
-- **Recompensado (opcional ×2 monedas):** `ca-app-pub-3940256099942544/5224354917`
+- App: `ca-app-pub-7829911765906889~4367721387`
+- Banner (menú principal): `ca-app-pub-7829911765906889/2677806510`
+- Intersticial: `ca-app-pub-7829911765906889/9490626879`
+- Recompensado (×2 monedas): `ca-app-pub-7829911765906889/7833609477`
 
-## 3. Qué falta para publicar en Google Play Store (Pacífico Games)
+Estos IDs son públicos y están como valores predeterminados en el repositorio. Si necesitas sustituirlos, define las cuatro variables opcionales `ADMOB_APP_ID`, `ADMOB_BANNER_ID`, `ADMOB_INTERSTITIAL_ID` y `ADMOB_REWARDED_ID` en **Settings → Secrets and variables → Actions → Variables**; deben configurarse todas juntas.
 
-1. **Crear la app y los 3 bloques de anuncios en Google AdMob** (Banner, Intersticial y Recompensado).
-2. **Reemplazar los IDs de prueba** por tus IDs reales en:
-   - `www/index.html` (`ADMOB_CONFIG` y `testMode: false`)
-   - `src/admob-config.js` (`ADMOB_CONFIG` y `testMode: false`)
-   - `android/app/src/main/AndroidManifest.xml` (`com.google.android.gms.ads.APPLICATION_ID`)
-   - `.github/workflows/build-android.yml`
-3. **Subir `app-ads.txt`** en la raíz del sitio web registrado en Play Console (usa `app-ads.txt.template`).
-4. **Publicar tu Política de Privacidad** y completar el formulario **Seguridad de los datos (Data Safety)** en Google Play Console declarando que la app usa Google AdMob (ID de publicidad y datos de rendimiento/diagnóstico).
-5. **Configurar UMP (consentimiento GDPR)** en AdMob → Privacidad y mensajería si tu juego se distribuirá en Europa/Reino Unido.
-6. **Generar el AAB firmado de producción** (`./gradlew bundleRelease`) con tu *keystore* y subirlo a Google Play Console.
+## Firma del AAB
+
+Para firmar automáticamente el AAB, configura estos cuatro **Actions secrets** con la clave de carga de Android:
+
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+Configúralos todos juntos. Si no hay ninguno, el workflow crea el AAB sin firma; si falta alguno, el workflow falla explícitamente. No subas el keystore ni sus contraseñas al repositorio.
+
+## Publicación en Google Play
+
+El workflow produce un **APK de depuración** y un **AAB de lanzamiento**. Para subirlo a Play Console el AAB debe estar firmado con la clave de carga de la app. El workflow firma el AAB si los cuatro secrets están configurados; no publica automáticamente en Play Console.
+
+Antes de publicar:
+
+1. Completa el alta y la verificación de la app en AdMob; las solicitudes de anuncios pueden tardar en servir anuncios reales.
+2. Publica una política de privacidad accesible desde la ficha de Play y completa **Seguridad de los datos** usando las divulgaciones actuales de Google Mobile Ads y el comportamiento real de la app.
+3. Declara el uso del ID de publicidad y anuncios en Play Console cuando corresponda, configura el público objetivo y revisa las políticas aplicables a la app.
+4. Configura UMP y los mensajes de consentimiento en AdMob si vas a servir anuncios en regiones donde se requiere consentimiento.
+5. Si registras un sitio web de desarrollador en Play Console, sustituye el editor de `app-ads.txt.template` por tu ID de editor y publica el archivo como `https://TU-DOMINIO/app-ads.txt`.
+6. Genera y prueba el AAB firmado antes de cargarlo a un canal interno de Play Console. Conserva la clave de carga de forma segura; no la subas al repositorio.
+
+La integración no reemplaza las tareas de cuenta, declaraciones, privacidad, revisión de políticas ni firma exigidas por Google Play y AdMob.
