@@ -474,6 +474,9 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: rgba(9, 24, 62, 0.58); border-radius: 12px; font-size: 13.5px; font-weight: 800; }
+    .volume-setting { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; }
+    .volume-setting input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: #7cf7ff; }
+    .volume-setting output { color: #7cf7ff; }
     .danger-btn { background: rgba(239, 68, 68, 0.25); border: 1.5px solid rgba(255, 130, 130, 0.6); color: #ffd8d8; border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 900; cursor: pointer; }
 
     /* AdMob Main-Menu-Only Banner (non-overlapping) */
@@ -571,6 +574,125 @@
       .live-score { font-size: 50px; }
       .pulse-btn { padding: 10px 18px; font-size: 13px; }
     }
+
+    #game-wrap {
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 50% 12%, rgba(55, 142, 255, 0.22), transparent 42%),
+        linear-gradient(180deg, #10285d 0%, #091633 100%);
+    }
+
+    #game-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 48%, transparent 48%, rgba(2, 8, 29, 0.24) 100%),
+        linear-gradient(180deg, rgba(4, 13, 40, 0.08), transparent 22%, transparent 76%, rgba(4, 13, 40, 0.18));
+    }
+
+    .hud-pill {
+      border-color: rgba(145, 229, 255, 0.86);
+      background: linear-gradient(180deg, rgba(35, 76, 151, 0.94), rgba(8, 23, 66, 0.96));
+      box-shadow: 0 5px 0 rgba(4, 17, 55, 0.7), 0 0 18px rgba(75, 202, 255, 0.18),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .logo-badge {
+      filter: drop-shadow(0 7px 0 #142b69) drop-shadow(0 0 18px rgba(79, 206, 255, 0.34))
+              drop-shadow(0 16px 28px rgba(0, 8, 35, 0.62));
+      animation: skybuddy-float 4.5s ease-in-out infinite;
+    }
+
+    @keyframes skybuddy-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .menu-bottom {
+      background: linear-gradient(155deg, rgba(19, 48, 112, 0.9), rgba(7, 18, 53, 0.97));
+      border-color: rgba(137, 222, 255, 0.82);
+      box-shadow: 0 8px 0 rgba(4, 13, 44, 0.48), 0 0 26px rgba(65, 177, 255, 0.2),
+                  0 20px 44px rgba(0, 7, 30, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .play-btn {
+      border-color: #fff9d4;
+      background: linear-gradient(180deg, #fff9a2 0%, #ffd83f 42%, #ff9d08 100%);
+      box-shadow: 0 6px 0 #a94b00, 0 10px 22px rgba(255, 160, 0, 0.22),
+                  inset 0 2px 0 rgba(255, 255, 255, 0.86);
+    }
+
+    .nav-card-btn {
+      min-height: 58px;
+      background: linear-gradient(160deg, rgba(69, 133, 244, 0.98), rgba(24, 56, 145, 0.98));
+      box-shadow: 0 4px 0 rgba(8, 25, 78, 0.95), 0 5px 13px rgba(0, 8, 38, 0.22),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .nav-card-btn.purple {
+      background: linear-gradient(160deg, rgba(166, 103, 245, 0.98), rgba(75, 38, 155, 0.98));
+    }
+
+    .modal-backdrop {
+      padding-top: max(14px, env(safe-area-inset-top));
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
+      background: rgba(3, 9, 30, 0.82);
+      backdrop-filter: blur(10px) saturate(1.15);
+    }
+
+    .modal-card {
+      max-height: min(84vh, 760px);
+      border-color: #83e5ff;
+      background: radial-gradient(ellipse at 50% 0%, rgba(73, 158, 255, 0.2), transparent 48%),
+                  linear-gradient(165deg, #1b3e89 0%, #10265f 54%, #0b1b49 100%);
+      box-shadow: 0 0 34px rgba(69, 208, 255, 0.28), 0 24px 60px rgba(0, 4, 22, 0.78);
+    }
+
+    .modal-body {
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(128, 219, 255, 0.62) rgba(7, 19, 55, 0.3);
+    }
+
+    .item-card {
+      border-color: rgba(119, 203, 255, 0.48);
+      box-shadow: 0 5px 12px rgba(0, 7, 30, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .item-card.selected {
+      border-color: #ffe66b;
+      box-shadow: 0 0 0 2px rgba(255, 230, 107, 0.13), 0 0 20px rgba(255, 214, 75, 0.16);
+    }
+
+    button:focus-visible {
+      outline: 3px solid #aef4ff;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 380px) {
+      .overlay { padding-left: 9px; padding-right: 9px; padding-bottom: max(9px, env(safe-area-inset-bottom)); }
+      .menu-bottom { gap: 7px; padding: 9px; }
+      .menu-grid { gap: 6px; }
+      .nav-card-btn { min-height: 52px; padding: 7px 4px; }
+      .nav-card-btn .lbl { font-size: 10.5px; }
+      .hint-line { font-size: 9.5px; }
+    }
+
+    @media (max-height: 700px) {
+      .overlay { padding-top: max(44px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+      .menu-spacer { min-height: 12px; }
+      .menu-bottom { gap: 7px; padding: 9px; }
+      .nav-card-btn { min-height: 50px; padding-top: 6px; padding-bottom: 6px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .logo-badge { animation: none; }
+      .item-card, .nav-card-btn, .play-btn { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -598,8 +720,8 @@
       <div class="top-right-group">
         <div class="hud-pill gold" title="Monedas"><span>🪙</span><span id="hudCoins">26</span></div>
         <div class="hud-pill gem" title="Cristales"><span>💎</span><span id="hudGems">5</span></div>
-        <button class="hud-icon-btn" id="musicBtn" title="Música suave">🎵</button>
-        <button class="hud-icon-btn" id="soundBtn" title="Efectos">🔊</button>
+        <button class="hud-icon-btn" id="musicBtn" title="Música suave" aria-label="Música" aria-pressed="true">🎵</button>
+        <button class="hud-icon-btn" id="soundBtn" title="Efectos" aria-label="Efectos de sonido" aria-pressed="true">🔊</button>
         <button class="hud-icon-btn" id="settingsBtn" title="Ajustes">⚙️</button>
       </div>
     </div>
@@ -937,7 +1059,7 @@
       selectedWorld: 'celestial', selectedChar: 'tigris', selectedAcc: 'goggles', selectedTrail: 'spark',
       unlockedWorlds: ['celestial'], unlockedChars: ['tigris', 'pio', 'lumina'], unlockedAcc: ['goggles', 'none'], unlockedTrails: ['spark'],
       claimedChallenges: [], claimedAchievements: [], eventProgress: 0, eventClaimed: false,
-      soundOn: true, musicOn: true, easyMode: false
+      soundOn: true, musicOn: true, musicVolume: 1, easyMode: false
     };
 
     function loadState() {
@@ -966,6 +1088,11 @@
       const ac = getAudioCtx();
       if (ac) startAmbientMusic();
       return state.soundOn ? ac : null;
+    }
+
+    function getMusicVolume() {
+      const volume = Number(state.musicVolume);
+      return Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 1;
     }
 
     // Dreamy Fmaj7 -> Dm7 -> Bbmaj7 -> C6 gentle floating chord progression
@@ -1024,17 +1151,18 @@
 
     function updateMusicVolume() {
       if (!audioCtx || !musicGain) return;
-      const target = (!state.musicOn) ? 0.0001 : (mode === 'paused' ? 0.35 : 0.85);
+      const volume = getMusicVolume();
+      const target = (!state.musicOn || volume === 0) ? 0.0001 : (mode === 'paused' ? 0.35 : 0.85) * volume;
       musicGain.gain.cancelScheduledValues(audioCtx.currentTime);
       musicGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.18);
     }
 
     function startAmbientMusic() {
       const ac = getAudioCtx();
-      if (!ac) return;
+      if (!ac || !state.musicOn || document.hidden) return;
       if (!musicGain) {
         musicGain = ac.createGain();
-        musicGain.gain.setValueAtTime(state.musicOn ? 0.85 : 0.0001, ac.currentTime);
+        musicGain.gain.setValueAtTime(0.85 * getMusicVolume(), ac.currentTime);
         musicGain.connect(ac.destination);
       }
       if (musicTimer) return;
@@ -1050,6 +1178,11 @@
       tick();
       musicTimer = setInterval(tick, 760);
     }
+    function stopAmbientMusic() {
+      if (musicTimer) clearInterval(musicTimer);
+      musicTimer = null;
+    }
+
     function playTone(f1, f2, dur, type = 'sine', vol = 0.08) {
       const ac = ensureAudio(); if (!ac) return;
       const now = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
@@ -1063,8 +1196,17 @@
       score: () => playTone(660, 920, 0.1, 'sine', 0.06),
       coin: () => playTone(987, 1396, 0.09, 'sine', 0.07),
       gem: () => playTone(880, 1660, 0.16, 'triangle', 0.08),
+      select: () => {
+        playTone(620, 880, 0.11, 'sine', 0.055);
+        setTimeout(() => playTone(880, 1175, 0.13, 'sine', 0.045), 75);
+      },
+      win: () => {
+        playTone(523, 659, 0.14, 'sine', 0.06);
+        setTimeout(() => playTone(659, 784, 0.16, 'sine', 0.06), 110);
+        setTimeout(() => playTone(784, 1047, 0.24, 'sine', 0.065), 220);
+      },
       pulse: () => playTone(280, 65, 0.28, 'sawtooth', 0.06),
-      hit: () => playTone(180, 55, 0.22, 'sawtooth', 0.09),
+      lose: () => playTone(220, 65, 0.36, 'triangle', 0.085),
       click: () => playTone(520, 640, 0.045, 'sine', 0.04)
     };
 
@@ -1133,8 +1275,12 @@
       hudCoins.textContent = state.coins;
       hudGems.textContent = state.gems;
       soundBtn.textContent = state.soundOn ? '🔊' : '🔇';
+      soundBtn.setAttribute('aria-pressed', String(state.soundOn));
       const mb = document.getElementById('musicBtn');
-      if (mb) mb.textContent = state.musicOn ? '🎵' : '🔇';
+      if (mb) {
+        mb.textContent = state.musicOn ? '🎵' : '🔇';
+        mb.setAttribute('aria-pressed', String(state.musicOn));
+      }
       updateMusicVolume();
       loadoutLine.innerHTML = `${getWorld().name} · <span class="gold">${getChar().name}</span> · <span class="cyan">${getAcc().name}</span>`;
       liveWorldLabel.textContent = getWorld().name;
@@ -1230,14 +1376,15 @@
     }
 
     function finishRun() {
-      sfx.hit(); screenShake = 13;
+      screenShake = 13;
       state.coins += runCoins; state.totalCoinsEarned += runCoins;
       state.gems += runGems; state.totalGemsEarned += runGems;
       state.eventProgress = Math.min(20, state.eventProgress + runScore);
       if (runScore > state.bestScore) {
+        sfx.win();
         state.bestScore = runScore;
         if (runScore >= 3) { state.stars += 1; showToast('⭐ ¡Nuevo récord! +1 Estrella'); }
-      }
+      } else sfx.lose();
       saveState(); updateHUD();
       document.getElementById('goScore').textContent = runScore;
       document.getElementById('goBest').textContent = state.bestScore;
@@ -1635,7 +1782,7 @@
             <button class="action-btn ${selected ? 'active-tag' : ''}">${selected ? 'Activo' : unlocked ? 'Elegir' : `${c.cost} ${c.costType === 'coins' ? '🪙' : '💎'}`}</button>
           `;
           card.querySelector('button').addEventListener('click', () => {
-            if (unlocked) { state.selectedChar = c.id; sfx.click(); }
+            if (unlocked) { state.selectedChar = c.id; sfx.select(); }
             else if (spend(c.cost, c.costType)) { state.unlockedChars.push(c.id); state.selectedChar = c.id; sfx.gem(); showToast(`¡Desbloqueaste a ${c.name}!`); }
             saveState(); updateHUD(); openModal('chars');
           });
@@ -1682,7 +1829,7 @@
           card.querySelector('button').addEventListener('click', () => {
             if (!done || claimed) return; state.claimedChallenges.push(d.id);
             if (d.rType === 'coins') { state.coins += d.reward; state.totalCoinsEarned += d.reward; } else { state.gems += d.reward; state.totalGemsEarned += d.reward; }
-            sfx.gem(); showToast('¡Recompensa reclamada!'); saveState(); updateHUD(); openModal('challenges');
+            sfx.win(); showToast('¡Recompensa reclamada!'); saveState(); updateHUD(); openModal('challenges');
           });
           modalBody.appendChild(card);
         });
@@ -1693,7 +1840,7 @@
         card.innerHTML = `<div class="item-info" style="flex:1;"><div class="item-name">Torneo del Castillo Celeste</div><div class="item-desc">Acumula 20 puntos entre partidas (${state.eventProgress}/20).</div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%;"></div></div></div><button class="action-btn ${state.eventClaimed ? 'secondary' : ''}" ${(!done || state.eventClaimed) ? 'disabled' : ''}>${state.eventClaimed ? 'Listo' : '+10 💎'}</button>`;
         card.querySelector('button').addEventListener('click', () => {
           if (!done || state.eventClaimed) return; state.eventClaimed = true; state.gems += 10; state.stars += 2;
-          sfx.gem(); showToast('👑 ¡Premio real: +10 Cristales y +2 Estrellas!'); saveState(); updateHUD(); openModal('events');
+          sfx.win(); showToast('👑 ¡Premio real: +10 Cristales y +2 Estrellas!'); saveState(); updateHUD(); openModal('events');
         });
         modalBody.appendChild(card);
       } else if (kind === 'records') {
@@ -1717,7 +1864,7 @@
             card.querySelector('button').addEventListener('click', () => {
               if (!done || claimed) return; state.claimedAchievements.push(a.id);
               if (a.rType === 'coins') { state.coins += a.reward; state.totalCoinsEarned += a.reward; } else { state.gems += a.reward; state.totalGemsEarned += a.reward; }
-              sfx.gem(); showToast(`🏆 ¡Logro: ${a.name}!`); saveState(); updateHUD(); openModal('records');
+              sfx.win(); showToast(`🏆 ¡Logro: ${a.name}!`); saveState(); updateHUD(); openModal('records');
             });
             modalBody.appendChild(card);
           });
@@ -1726,12 +1873,19 @@
         modalTitle.innerHTML = '⚙️ Ajustes';
         modalBody.innerHTML = `
           <div class="setting-row"><span>Música ambiental suave</span><button class="action-btn ${state.musicOn ? 'active-tag' : 'secondary'}" id="setMusicToggle">${state.musicOn ? 'Activada' : 'Apagada'}</button></div>
+          <div class="setting-row volume-setting"><label for="musicVolume">Volumen de música</label><output id="musicVolumeValue">${Math.round(getMusicVolume() * 100)}%</output><input id="musicVolume" type="range" min="0" max="100" step="1" value="${Math.round(getMusicVolume() * 100)}" aria-label="Volumen de música ambiental"></div>
           <div class="setting-row"><span>Efectos de sonido</span><button class="action-btn ${state.soundOn ? 'active-tag' : 'secondary'}" id="setSoundToggle">${state.soundOn ? 'Activado' : 'Silencio'}</button></div>
           <div class="setting-row"><span>Modo brisa suave (más fácil)</span><button class="action-btn ${state.easyMode ? 'active-tag' : 'secondary'}" id="setEasyToggle">${state.easyMode ? 'Sí' : 'No'}</button></div>
           <div class="setting-row"><span>Récord personal</span><span style="color:#ffe45e;font-weight:900;">${state.bestScore} pts</span></div>
           <div class="setting-row"><span>Reiniciar progreso</span><button class="danger-btn" id="setResetBtn">Restablecer</button></div>
         `;
-        document.getElementById('setMusicToggle').addEventListener('click', () => { state.musicOn = !state.musicOn; if (state.musicOn) startAmbientMusic(); saveState(); updateHUD(); openModal('settings'); });
+        document.getElementById('setMusicToggle').addEventListener('click', () => { state.musicOn = !state.musicOn; if (state.musicOn) startAmbientMusic(); else stopAmbientMusic(); saveState(); updateHUD(); openModal('settings'); });
+        document.getElementById('musicVolume').addEventListener('input', (e) => {
+          state.musicVolume = Number(e.target.value) / 100;
+          document.getElementById('musicVolumeValue').value = `${e.target.value}%`;
+          updateMusicVolume();
+          saveState();
+        });
         document.getElementById('setSoundToggle').addEventListener('click', () => { state.soundOn = !state.soundOn; saveState(); updateHUD(); openModal('settings'); });
         document.getElementById('setEasyToggle').addEventListener('click', () => { state.easyMode = !state.easyMode; saveState(); openModal('settings'); });
         document.getElementById('setResetBtn').addEventListener('click', () => { state = { ...defaultState }; saveState(); updateHUD(); openModal('settings'); showToast('Progreso restablecido'); });
@@ -1760,18 +1914,23 @@
     document.getElementById('goMenuBtn').addEventListener('click', () => { sfx.click(); setMode('menu'); });
     document.getElementById('pauseMenuBtn').addEventListener('click', () => { sfx.click(); setMode('menu'); });
     document.getElementById('resumeBtn').addEventListener('click', () => { sfx.click(); setMode('playing'); });
-    document.getElementById('pauseBtn').addEventListener('click', () => { if (mode === 'playing') setMode('paused'); else if (mode === 'paused') setMode('playing'); });
+    document.getElementById('pauseBtn').addEventListener('click', () => { if (mode === 'playing' || mode === 'paused') sfx.click(); if (mode === 'playing') setMode('paused'); else if (mode === 'paused') setMode('playing'); });
     document.getElementById('musicBtn').addEventListener('click', () => {
+      sfx.click();
       state.musicOn = !state.musicOn;
       if (state.musicOn) { startAmbientMusic(); showToast('🎵 Música suave activada'); }
-      else { showToast('🔇 Música silenciada'); }
+      else { stopAmbientMusic(); showToast('🔇 Música silenciada'); }
       saveState(); updateHUD();
     });
     document.getElementById('soundBtn').addEventListener('click', () => { state.soundOn = !state.soundOn; saveState(); updateHUD(); if (state.soundOn) sfx.click(); });
     document.addEventListener('pointerdown', () => { if (state.musicOn) startAmbientMusic(); }, { once: true });
     document.getElementById('settingsBtn').addEventListener('click', () => openModal('settings'));
-    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
-    modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
+    document.getElementById('modalCloseBtn').addEventListener('click', () => { sfx.click(); closeModal(); });
+    modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) { sfx.click(); closeModal(); } });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopAmbientMusic();
+      else if (state.musicOn) startAmbientMusic();
+    });
     document.querySelectorAll('.nav-card-btn').forEach(btn => btn.addEventListener('click', () => openModal(btn.dataset.modal)));
     pulseBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerWindPulse(); });
     canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (mode === 'playing') flap(); });
