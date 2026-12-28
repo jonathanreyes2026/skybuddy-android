@@ -25,7 +25,7 @@
     rewardedId: 'ca-app-pub-7829911765906889/7833609477'      // SKYBUDDY_REWARDED_COINS
   };
 
-  const testMode = true;
+  const testMode = false;
   const active = testMode ? TEST_IDS : PRODUCTION_IDS;
 
   window.SKYBUDDY_CONFIG = {
