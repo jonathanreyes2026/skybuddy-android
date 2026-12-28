@@ -474,6 +474,9 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: rgba(9, 24, 62, 0.58); border-radius: 12px; font-size: 13.5px; font-weight: 800; }
+    .volume-setting { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; }
+    .volume-setting input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: #7cf7ff; }
+    .volume-setting output { color: #7cf7ff; }
     .danger-btn { background: rgba(239, 68, 68, 0.25); border: 1.5px solid rgba(255, 130, 130, 0.6); color: #ffd8d8; border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 900; cursor: pointer; }
 
     /* AdMob Main-Menu-Only Banner (non-overlapping) */
@@ -1056,7 +1059,7 @@
       selectedWorld: 'celestial', selectedChar: 'tigris', selectedAcc: 'goggles', selectedTrail: 'spark',
       unlockedWorlds: ['celestial'], unlockedChars: ['tigris', 'pio', 'lumina'], unlockedAcc: ['goggles', 'none'], unlockedTrails: ['spark'],
       claimedChallenges: [], claimedAchievements: [], eventProgress: 0, eventClaimed: false,
-      soundOn: true, musicOn: true, easyMode: false
+      soundOn: true, musicOn: true, musicVolume: 1, easyMode: false
     };
 
     function loadState() {
@@ -1085,6 +1088,11 @@
       const ac = getAudioCtx();
       if (ac) startAmbientMusic();
       return state.soundOn ? ac : null;
+    }
+
+    function getMusicVolume() {
+      const volume = Number(state.musicVolume);
+      return Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 1;
     }
 
     // Dreamy Fmaj7 -> Dm7 -> Bbmaj7 -> C6 gentle floating chord progression
@@ -1143,17 +1151,18 @@
 
     function updateMusicVolume() {
       if (!audioCtx || !musicGain) return;
-      const target = (!state.musicOn) ? 0.0001 : (mode === 'paused' ? 0.35 : 0.85);
+      const volume = getMusicVolume();
+      const target = (!state.musicOn || volume === 0) ? 0.0001 : (mode === 'paused' ? 0.35 : 0.85) * volume;
       musicGain.gain.cancelScheduledValues(audioCtx.currentTime);
       musicGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.18);
     }
 
     function startAmbientMusic() {
       const ac = getAudioCtx();
-      if (!ac) return;
+      if (!ac || !state.musicOn || document.hidden) return;
       if (!musicGain) {
         musicGain = ac.createGain();
-        musicGain.gain.setValueAtTime(state.musicOn ? 0.85 : 0.0001, ac.currentTime);
+        musicGain.gain.setValueAtTime(0.85 * getMusicVolume(), ac.currentTime);
         musicGain.connect(ac.destination);
       }
       if (musicTimer) return;
@@ -1169,6 +1178,11 @@
       tick();
       musicTimer = setInterval(tick, 760);
     }
+    function stopAmbientMusic() {
+      if (musicTimer) clearInterval(musicTimer);
+      musicTimer = null;
+    }
+
     function playTone(f1, f2, dur, type = 'sine', vol = 0.08) {
       const ac = ensureAudio(); if (!ac) return;
       const now = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
@@ -1859,12 +1873,19 @@
         modalTitle.innerHTML = '⚙️ Ajustes';
         modalBody.innerHTML = `
           <div class="setting-row"><span>Música ambiental suave</span><button class="action-btn ${state.musicOn ? 'active-tag' : 'secondary'}" id="setMusicToggle">${state.musicOn ? 'Activada' : 'Apagada'}</button></div>
+          <div class="setting-row volume-setting"><label for="musicVolume">Volumen de música</label><output id="musicVolumeValue">${Math.round(getMusicVolume() * 100)}%</output><input id="musicVolume" type="range" min="0" max="100" step="1" value="${Math.round(getMusicVolume() * 100)}" aria-label="Volumen de música ambiental"></div>
           <div class="setting-row"><span>Efectos de sonido</span><button class="action-btn ${state.soundOn ? 'active-tag' : 'secondary'}" id="setSoundToggle">${state.soundOn ? 'Activado' : 'Silencio'}</button></div>
           <div class="setting-row"><span>Modo brisa suave (más fácil)</span><button class="action-btn ${state.easyMode ? 'active-tag' : 'secondary'}" id="setEasyToggle">${state.easyMode ? 'Sí' : 'No'}</button></div>
           <div class="setting-row"><span>Récord personal</span><span style="color:#ffe45e;font-weight:900;">${state.bestScore} pts</span></div>
           <div class="setting-row"><span>Reiniciar progreso</span><button class="danger-btn" id="setResetBtn">Restablecer</button></div>
         `;
-        document.getElementById('setMusicToggle').addEventListener('click', () => { state.musicOn = !state.musicOn; if (state.musicOn) startAmbientMusic(); saveState(); updateHUD(); openModal('settings'); });
+        document.getElementById('setMusicToggle').addEventListener('click', () => { state.musicOn = !state.musicOn; if (state.musicOn) startAmbientMusic(); else stopAmbientMusic(); saveState(); updateHUD(); openModal('settings'); });
+        document.getElementById('musicVolume').addEventListener('input', (e) => {
+          state.musicVolume = Number(e.target.value) / 100;
+          document.getElementById('musicVolumeValue').value = `${e.target.value}%`;
+          updateMusicVolume();
+          saveState();
+        });
         document.getElementById('setSoundToggle').addEventListener('click', () => { state.soundOn = !state.soundOn; saveState(); updateHUD(); openModal('settings'); });
         document.getElementById('setEasyToggle').addEventListener('click', () => { state.easyMode = !state.easyMode; saveState(); openModal('settings'); });
         document.getElementById('setResetBtn').addEventListener('click', () => { state = { ...defaultState }; saveState(); updateHUD(); openModal('settings'); showToast('Progreso restablecido'); });
@@ -1893,18 +1914,23 @@
     document.getElementById('goMenuBtn').addEventListener('click', () => { sfx.click(); setMode('menu'); });
     document.getElementById('pauseMenuBtn').addEventListener('click', () => { sfx.click(); setMode('menu'); });
     document.getElementById('resumeBtn').addEventListener('click', () => { sfx.click(); setMode('playing'); });
-    document.getElementById('pauseBtn').addEventListener('click', () => { if (mode === 'playing') setMode('paused'); else if (mode === 'paused') setMode('playing'); });
+    document.getElementById('pauseBtn').addEventListener('click', () => { if (mode === 'playing' || mode === 'paused') sfx.click(); if (mode === 'playing') setMode('paused'); else if (mode === 'paused') setMode('playing'); });
     document.getElementById('musicBtn').addEventListener('click', () => {
+      sfx.click();
       state.musicOn = !state.musicOn;
       if (state.musicOn) { startAmbientMusic(); showToast('🎵 Música suave activada'); }
-      else { showToast('🔇 Música silenciada'); }
+      else { stopAmbientMusic(); showToast('🔇 Música silenciada'); }
       saveState(); updateHUD();
     });
     document.getElementById('soundBtn').addEventListener('click', () => { state.soundOn = !state.soundOn; saveState(); updateHUD(); if (state.soundOn) sfx.click(); });
     document.addEventListener('pointerdown', () => { if (state.musicOn) startAmbientMusic(); }, { once: true });
     document.getElementById('settingsBtn').addEventListener('click', () => openModal('settings'));
-    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
-    modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
+    document.getElementById('modalCloseBtn').addEventListener('click', () => { sfx.click(); closeModal(); });
+    modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) { sfx.click(); closeModal(); } });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopAmbientMusic();
+      else if (state.musicOn) startAmbientMusic();
+    });
     document.querySelectorAll('.nav-card-btn').forEach(btn => btn.addEventListener('click', () => openModal(btn.dataset.modal)));
     pulseBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerWindPulse(); });
     canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (mode === 'playing') flap(); });

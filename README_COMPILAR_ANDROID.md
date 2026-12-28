@@ -10,7 +10,7 @@ Este repositorio contiene el juego en `www/index.html` y la integración Android
 
 ## Interfaz y audio
 
-El juego conserva sus mundos, personajes, controles y progreso local, con una interfaz adaptada a pantallas pequeñas y áreas seguras de Android. La música ambiental original y los efectos se sintetizan localmente con Web Audio; los botones de música y efectos permiten silenciarlos por separado, y la preferencia se guarda junto al progreso. Hay señales para volar, seleccionar personajes, recoger monedas y cristales, conseguir récords o recompensas y terminar una partida.
+El juego conserva sus mundos, personajes, controles y progreso local, con una interfaz adaptada a pantallas pequeñas y áreas seguras de Android. La música ambiental continua se sintetiza localmente con Web Audio, sin archivos externos, continúa durante la partida y se atenúa al pausar. En **Ajustes → Volumen de música** se controla su nivel independientemente de los efectos; ambos ajustes se guardan junto al progreso. La música deja de programar notas al silenciarla o al pasar la app a segundo plano. Hay efectos para volar, sumar puntos, recoger monedas y cristales, usar el pulso, terminar una partida y otras interacciones.
 
 ## IDs de AdMob configurados
 
